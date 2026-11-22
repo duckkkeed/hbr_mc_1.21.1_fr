@@ -28,7 +28,7 @@ public final class CombatConfig {
     public static final float NORMAL_ATK_POWER = 10.0F;
     public static final float NORMAL_ATK_CAP = 150.0F;
 
-    /** 原版 {@code SKILL_UP_CHANCE}，技能等级提升概率（目前只保留数值，技能升级入口尚未接入）。 */
+    /** 原版 {@code SKILL_UP_CHANCE}：击杀星癌体时随机提升一个技能槽位的概率（1%）。 */
     public static final float SKILL_UP_CHANCE = 0.01F;
 
     public static final float BONUS_DAMAGE_RATE = 1.3F;

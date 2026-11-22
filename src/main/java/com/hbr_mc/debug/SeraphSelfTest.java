@@ -4,6 +4,7 @@ import com.hbr_mc.HBR_MC;
 import com.mojang.authlib.GameProfile;
 import com.hbr_mc.attribute.ModAttributes;
 import com.hbr_mc.block.ModBlocks;
+import com.hbr_mc.combat.CombatConfig;
 import com.hbr_mc.combat.CombatUtil;
 import com.hbr_mc.combat.DpService;
 import com.hbr_mc.entity.EntityCancer;
@@ -40,6 +41,7 @@ import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.ItemCooldownManager;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.registry.RegistryKeys;
@@ -58,6 +60,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.SpawnSettings;
 import net.minecraft.world.gen.structure.Structure;
@@ -123,6 +126,7 @@ public final class SeraphSelfTest {
             checkItemAttributes(server);
             checkGrowth(server);
             checkSkills();
+            checkSkillUpgrade();
             checkDamage(server);
             checkRecipes(server);
             checkProjectile(server);
@@ -281,6 +285,67 @@ public final class SeraphSelfTest {
                 !plainSeraph.canUseSkill(plain, 0));
         check("S 级可显示 2 个技能槽（实际 " + plainSeraph.getMaxSkillSlot(plain) + "）",
                 plainSeraph.getMaxSkillSlot(plain) == 2);
+    }
+
+    /**
+     * 击杀触发的技能升级（对应 1.12.2 {@code EntityCancer#dropLoot} 里的 1% 分支）：
+     * 概率门槛、随机槽位、A 级单槽、10 级封顶、非炽天使物品不受影响。
+     */
+    private static void checkSkillUpgrade() {
+        Random random = Random.create(20240101L);
+
+        // 概率 0：一次都不该命中
+        ItemStack zero = new ItemStack(ModItems.BRAVE_BLUE_SS);
+        boolean hit = false;
+        for (int i = 0; i < 200; i++) {
+            hit |= EntityCancer.trySkillLevelUp(zero, random, 0.0F);
+        }
+        check("概率 0 时技能不升级", !hit
+                && SeraphUtil.getSkillLevel(zero, 0) == 1 && SeraphUtil.getSkillLevel(zero, 1) == 1);
+
+        // 概率 1：每次命中，SS 的两个槽位随机升级
+        ItemStack always = new ItemStack(ModItems.BRAVE_BLUE_SS);
+        int hits = 0;
+        for (int i = 0; i < 10; i++) {
+            if (EntityCancer.trySkillLevelUp(always, random, 1.0F)) {
+                hits++;
+            }
+        }
+        int sum = SeraphUtil.getSkillLevel(always, 0) + SeraphUtil.getSkillLevel(always, 1);
+        check("概率 1 时每次命中（实际 " + hits + "/10）", hits == 10);
+        check("SS 升级落在 0/1 两个槽（等级和 = " + sum + "，应为 12）", sum == 12);
+        check("等级提升后可用次数同步（槽 0 limit="
+                + ((ItemSeraphBase) always.getItem()).getSkillLimit(always, 0) + "）",
+                ((ItemSeraphBase) always.getItem()).getSkillLimit(always, 0)
+                        > 5 + 0);  // 1 级时 5 次
+        check("升级不消耗技能次数", SeraphUtil.getSkillUsage(always, 0) == 0
+                && SeraphUtil.getSkillUsage(always, 1) == 0);
+
+        // A 级只有槽 0：狂刷也不会动槽 1，且封顶 10
+        ItemStack a = new ItemStack(ModItems.BRAVE_BLUE);
+        for (int i = 0; i < 30; i++) {
+            EntityCancer.trySkillLevelUp(a, random, 1.0F);
+        }
+        check("A 级只升槽 0（槽 0 = " + SeraphUtil.getSkillLevel(a, 0)
+                + "，槽 1 = " + SeraphUtil.getSkillLevel(a, 1) + "）",
+                SeraphUtil.getSkillLevel(a, 0) == SeraphUtil.SKILL_LEVEL_MAX
+                        && SeraphUtil.getSkillLevel(a, 1) == 1);
+        check("技能等级封顶 10", SeraphUtil.getSkillLevel(a, 0) == 10);
+
+        // 非炽天使物品：即使命中概率也不升级
+        check("非炽天使物品不会升级",
+                !EntityCancer.trySkillLevelUp(new ItemStack(Items.STONE), random, 1.0F));
+
+        // 真实 1% 概率的量级（固定种子，结果可复现）
+        ItemStack many = new ItemStack(ModItems.BRAVE_BLUE_SS);
+        int successes = 0;
+        for (int i = 0; i < 10000; i++) {
+            if (EntityCancer.trySkillLevelUp(many, random, CombatConfig.SKILL_UP_CHANCE)) {
+                successes++;
+            }
+        }
+        check("1% 概率量级正确（10000 次命中 " + successes + " 次，预期约 100）",
+                successes > 50 && successes < 150);
     }
 
     private static void checkDamage(MinecraftServer server) {

@@ -2,10 +2,12 @@ package com.hbr_mc.entity;
 
 import com.hbr_mc.HBR_MC;
 import com.hbr_mc.attribute.ModAttributes;
+import com.hbr_mc.combat.CombatConfig;
 import com.hbr_mc.combat.CombatUtil;
 import com.hbr_mc.combat.DpConfig;
 import com.hbr_mc.combat.DpService;
 import com.hbr_mc.item.ModItems;
+import com.hbr_mc.item.seraph.ItemSeraphBase;
 import com.hbr_mc.item.seraph.SeraphUtil;
 import com.hbr_mc.potion.EffectUtil;
 import com.hbr_mc.potion.ModPotion;
@@ -50,6 +52,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
@@ -64,8 +67,9 @@ import net.minecraft.world.biome.Biome;
  *   <li><b>壳未破时免疫</b>不能破壳的伤害（对应原版 {@code EntityBase#isEntityInvulnerable} +
  *       {@code CombatUtil.canBreakShield}），只有炽天使持有者、本 mod 弹丸、虚空能破壳；</li>
  *   <li>破壳时：施加「反作用力」20 tick + 玻璃破碎音 + 蓝色釉陶瓦碎块粒子（原版 {@code damageEntity} 的反馈）；</li>
- *   <li>被玩家击杀时，给附近 32 格内手持炽天使的玩家加 {@link #getXpWorth()} 点武器经验；</li>
- *   <li>AI 暂未移植（{@link #initGoals()} 为空）。</li>
+ *   <li>被玩家击杀时，给附近 32 格内手持炽天使的玩家加武器经验，并按 {@code SKILL_UP_CHANCE}
+ *       （1%）概率随机提升一个技能槽位（见 {@link #trySkillLevelUp});</li>
+ *   <li>AI 在 {@link #initGoals()} 里按原版 Goal 组合重建。</li>
  * </ul>
  *
  * <p>DP 的完整说明（玩家侧 / 怪物侧 / HUD / 同步）见 {@code docs/dp-system.md}。
@@ -481,6 +485,31 @@ public abstract class EntityCancer extends HostileEntity {
 
     // -------------------------------------------------------------- 击杀奖励 --
 
+    /**
+     * 击杀奖励里的技能升级判定，对应 1.12.2 {@code EntityCancer#dropLoot} 里的
+     * {@code rand.nextFloat() < ModConfig.COMBAT.SKILL_UP_CHANCE} 分支。
+     *
+     * <p>命中后按原版规则在该武器的可用槽位里随机挑一个（{@code getMaxSkillSlot}：A=1、S/SS=2）
+     * 并调用 {@link SeraphUtil#skillLevelUp(ItemStack, int)}；等级已满时该方法自然不动作。
+     * 与原版一致：没有音效、没有提示、不消耗任何物品。
+     *
+     * @return 是否命中概率（命中不代表等级一定变化——可能抽到的槽位已经是 10 级）
+     */
+    public static boolean trySkillLevelUp(ItemStack stack, Random random, float chance) {
+        if (random.nextFloat() >= chance) {
+            return false;
+        }
+        if (!(stack.getItem() instanceof ItemSeraphBase seraph)) {
+            return false;
+        }
+        int slots = seraph.getMaxSkillSlot(stack);
+        if (slots <= 0) {
+            return false;
+        }
+        SeraphUtil.skillLevelUp(stack, random.nextInt(slots));
+        return true;
+    }
+
     @Override
     public void onDeath(DamageSource source) {
         if (!getWorld().isClient() && source.getAttacker() instanceof PlayerEntity) {
@@ -495,6 +524,8 @@ public abstract class EntityCancer extends HostileEntity {
                 }
                 if (SeraphUtil.isSeraph(stack)) {
                     SeraphUtil.addXP(stack, xp, player);
+                    // 原版 dropLoot：加完经验后按 SKILL_UP_CHANCE 随机提升一个技能槽位
+                    trySkillLevelUp(stack, getRandom(), CombatConfig.SKILL_UP_CHANCE);
                 }
             }
         }
