@@ -132,6 +132,13 @@
   "item.hbr_mc.c_doll_spawn_egg": "Doll 刷怪蛋",
   "item.hbr_mc.c_marionette_spawn_egg": "Marionette 刷怪蛋",
 
+  "hbr_mc.advancements.root_main.title": "红烧天堂",
+  "hbr_mc.advancements.root_main.desc": "但是MC",
+  "hbr_mc.advancements.kulu_baka.title": "你脑子有洞是吗！",
+  "hbr_mc.advancements.kulu_baka.desc": "用炽天使攻击了其他玩家",
+  "hbr_mc.advancements.kula.title": "藏！",
+  "hbr_mc.advancements.kula.desc": "【剧透】不，不！鄙人只想知道伙伴是生是死啊！",
+  "hbr_mc.msg.bonus_for_advancements": "获得了%s免费石英",
   "tooltip.hbr_mc.knife_cut_noodles.line1": "就是一只手拿着面团，另一只手里拿刀，",
   "tooltip.hbr_mc.knife_cut_noodles.line2": "站在开水锅前，把面团削成细长的薄片下进锅里煮的那种面!",
 

@@ -1,4 +1,4 @@
-1. 完成物品和方块 优先移植~~cancer地毯~~、~~随机掉落箱~~和~~治疗补给箱（heal_stash / heal_stash_perma）~~ 无法生存获取的方块暂且搁置
+1. 完成物品和方块 优先移植~~cancer地毯~~、~~随机掉落箱~~、~~治疗补给箱~~和~~时钟塔结构（补给箱的生存来源）~~ 无法生存获取的方块暂且搁置
 2. ~~完成盔甲~~
 3. ~~创建cancer实体、AI、自然生成~~（AI / 生成见 [cancer-entity.md](cancer-entity.md) §2.1–§2.2）
 4. ~~完成seraph攻击功能~~（属性 / 技能 / 伤害 / 弹丸 / 武器 / 分解 / 抽卡，见 [seraph-port.md](seraph-port.md) §12–§15）
@@ -7,4 +7,4 @@
 7. 玩家侧 DP / 壳的规则微调：严格壳开关、环境伤害过滤、HUD 配置（见 dp-system §2.8、§6）
 8. BAN_HEAL
 9. seraph 技能升级
-10. clock_tower（时钟塔）结构
+10. ~~clock_tower（时钟塔）结构~~

@@ -22,6 +22,7 @@ import com.hbr_mc.item.seraph.SeraphUtil;
 import com.hbr_mc.potion.EffectUtil;
 import com.hbr_mc.potion.ModPotion;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
@@ -41,13 +42,17 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.EntityTypeTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerItemCooldownManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -55,6 +60,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.SpawnSettings;
+import net.minecraft.world.gen.structure.Structure;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -127,6 +133,7 @@ public final class SeraphSelfTest {
             checkRealSpawner(server);
             checkCancerAttack(server);
             checkHealStash(server);
+            checkClockTower(server);
         } catch (Throwable t) {
             FAILURES.add("自检过程抛异常: " + t);
             HBR_MC.LOGGER.error("[自测] 自检过程抛异常", t);
@@ -715,6 +722,64 @@ public final class SeraphSelfTest {
             world.setBlockState(pos, oldState);
             world.getPlayers().remove(fake);
         }
+    }
+
+    /**
+     * 时钟塔结构（{@code clock_tower}）：1.12.2 里治疗补给箱的唯一来源。
+     *
+     * <p>检查结构文件能被加载（1.12.2 的 NBT 要经过 DataFixer）、尺寸对得上、
+     * structure / structure_set / template_pool 三份 JSON 都进了注册表，
+     * 并实摆一遍确认调色板里的 {@code hbr_mc:heal_stash_perma} 没在修复过程中丢失。
+     */
+    private static void checkClockTower(MinecraftServer server) {
+        Identifier id = Identifier.of("hbr_mc", "clock_tower");
+        var template = server.getStructureTemplateManager().getTemplate(id);
+        check("时钟塔结构文件可加载", template.isPresent());
+        if (template.isEmpty()) {
+            return;
+        }
+
+        var size = template.get().getSize();
+        check("时钟塔尺寸 = 7×32×7（实际 " + size.getX() + "×" + size.getY() + "×" + size.getZ() + "）",
+                size.getX() == 7 && size.getY() == 32 && size.getZ() == 7);
+
+        var registries = server.getRegistryManager();
+        check("时钟塔 structure 已注册", registries.get(RegistryKeys.STRUCTURE).containsId(id));
+        check("时钟塔 structure_set 已注册", registries.get(RegistryKeys.STRUCTURE_SET).containsId(id));
+        check("时钟塔 template_pool 已注册", registries.get(RegistryKeys.TEMPLATE_POOL).containsId(id));
+
+        ServerWorld world = server.getOverworld();
+        BlockPos pos = new BlockPos(world.getSpawnPos().getX() + 8, 250, world.getSpawnPos().getZ() + 8);
+        boolean placed = template.get().place(world, pos, pos,
+                new StructurePlacementData().setIgnoreEntities(true), world.getRandom(), Block.NOTIFY_LISTENERS);
+        check("时钟塔模板可以摆放", placed);
+
+        List<BlockPos> box = new ArrayList<>();
+        int shells = 0;
+        int nonAir = 0;
+        for (BlockPos p : BlockPos.iterate(pos, pos.add(size.getX() - 1, size.getY() - 1, size.getZ() - 1))) {
+            BlockPos immutable = p.toImmutable();
+            box.add(immutable);
+            if (!world.getBlockState(immutable).isAir()) {
+                nonAir++;
+            }
+            if (world.getBlockState(immutable).isOf(ModBlocks.HEAL_STASH_PERMA)) {
+                shells++;
+            }
+        }
+        HBR_MC.LOGGER.info("[自测] 时钟塔实摆：非空气方块 {}，治疗补给箱 {}", nonAir, shells);
+        check("时钟塔内含治疗补给箱（实际 " + shells + " 个）", shells > 0);
+
+        // 还原测试区域（原本是高空空气）
+        for (BlockPos p : box) {
+            world.setBlockState(p, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+
+        // 真正的世界生成：在主世界找一个时钟塔（structure_set 的随机分布要在跑）
+        TagKey<Structure> tag = TagKey.of(RegistryKeys.STRUCTURE, id);
+        BlockPos located = world.locateStructure(tag, world.getSpawnPos(), 100, false);
+        HBR_MC.LOGGER.info("[自测] 时钟塔定位结果：{}", located);
+        check("时钟塔能通过 locateStructure 在主世界找到", located != null);
     }
 
     /** 造一个只用于自检的假玩家（不进实体列表，只进 playerEntities 供"最近玩家"等判定用）。 */

@@ -44,6 +44,7 @@ public class HBR_MC implements ModInitializer {
 		com.hbr_mc.command.CommandSeraph.register();
 
 		com.hbr_mc.event.SeraphDamageAbsorb.register();
+		com.hbr_mc.advancement.AdvancementEvents.register();
 
 		com.hbr_mc.event.SeraphAttackRework.register();
 		// 开发期自检（只有设置环境变量 HBR_MC_SELFTEST=true 时才生效，否则什么都不做）

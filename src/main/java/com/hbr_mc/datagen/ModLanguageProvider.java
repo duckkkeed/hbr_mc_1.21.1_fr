@@ -82,6 +82,15 @@ public class ModLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.C_DOLL_SPAWN_EGG, "Doll Spawn Egg");
         translationBuilder.add(ModItems.C_MARIONETTE_SPAWN_EGG, "Marionette Spawn Egg");
 
+        translationBuilder.add("hbr_mc.advancements.root_main.title", "Heaven Burns Red");
+        translationBuilder.add("hbr_mc.advancements.root_main.desc", "In Minecraft");
+        translationBuilder.add("hbr_mc.advancements.kulu_baka.title", "Kulu Kulu Baka!!!");
+        translationBuilder.add("hbr_mc.advancements.kulu_baka.desc", "Attack another player with your seraph");
+        translationBuilder.add("hbr_mc.advancements.kula.title", "Kula!!!");
+        translationBuilder.add("hbr_mc.advancements.kula.desc",
+                "[Spoiler]No, no! I just wanted to know if my pals were alive!");
+        translationBuilder.add("hbr_mc.msg.bonus_for_advancements", "Obtained %s crystal(s)");
+
         translationBuilder.add("itemGroup.hbr_mc.tab_1", "Heaven Burns Red");
         translationBuilder.add("itemGroup.hbr_mc.tab_2", "Heaven Burns Red Spawn");
     }

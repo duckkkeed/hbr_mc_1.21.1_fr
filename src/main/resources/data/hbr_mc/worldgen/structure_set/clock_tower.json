@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "hbr_mc:clock_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1473012097,
+    "spacing": 14,
+    "separation": 7
+  }
+}

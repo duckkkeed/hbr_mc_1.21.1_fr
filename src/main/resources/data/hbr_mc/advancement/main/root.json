@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "hbr_mc:shard_ss"
+    },
+    "title": {
+      "translate": "hbr_mc.advancements.root_main.title"
+    },
+    "description": {
+      "translate": "hbr_mc.advancements.root_main.desc"
+    },
+    "background": "hbr_mc:textures/block/cancer_carpet.png",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ],
+  "sends_telemetry_event": false
+}

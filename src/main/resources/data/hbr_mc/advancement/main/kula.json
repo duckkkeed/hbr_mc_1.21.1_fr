@@ -1,0 +1,29 @@
+{
+  "parent": "hbr_mc:main/root",
+  "display": {
+    "icon": {
+      "id": "hbr_mc:brave_blue"
+    },
+    "title": {
+      "translate": "hbr_mc.advancements.kula.title"
+    },
+    "description": {
+      "translate": "hbr_mc.advancements.kula.desc"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ],
+  "sends_telemetry_event": false
+}
