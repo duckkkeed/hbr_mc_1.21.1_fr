@@ -127,6 +127,7 @@ public final class SeraphSelfTest {
             checkGrowth(server);
             checkSkills();
             checkSkillUpgrade();
+            checkCommonConfig(server);
             checkDamage(server);
             checkRecipes(server);
             checkProjectile(server);
@@ -346,6 +347,30 @@ public final class SeraphSelfTest {
         }
         check("1% 概率量级正确（10000 次命中 " + successes + " 次，预期约 100）",
                 successes > 50 && successes < 150);
+    }
+
+    /**
+     * 通用配置 / {@code ALLOW_SPOILERS}：验证 {@code /hbr_mc spoilers} 命令能改内存值并落盘，
+     * 再用文件里的值重新加载一次确认往返一致（最后恢复原值）。
+     */
+    private static void checkCommonConfig(MinecraftServer server) {
+        boolean before = com.hbr_mc.config.HbrCommonConfig.allowSpoilers();
+        try {
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc spoilers true");
+            check("配置命令 /hbr_mc spoilers 可执行（开启后 allowSpoilers = true）",
+                    com.hbr_mc.config.HbrCommonConfig.allowSpoilers());
+
+            com.hbr_mc.config.HbrCommonConfig.load();
+            check("配置能从 common.json 重新加载（true）",
+                    com.hbr_mc.config.HbrCommonConfig.allowSpoilers());
+
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc spoilers false");
+            check("命令关闭剧透后 allowSpoilers = false",
+                    !com.hbr_mc.config.HbrCommonConfig.allowSpoilers());
+        } finally {
+            com.hbr_mc.config.HbrCommonConfig.setAllowSpoilers(before);
+            com.hbr_mc.config.HbrCommonConfig.save();
+        }
     }
 
     private static void checkDamage(MinecraftServer server) {
@@ -720,12 +745,19 @@ public final class SeraphSelfTest {
     private static void checkRealSpawner(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
         BlockPos spawn = world.getSpawnPos();
-        BlockPos surface = new BlockPos(spawn.getX() + 40,
-                world.getTopY(Heightmap.Type.WORLD_SURFACE, spawn.getX() + 40, spawn.getZ() + 40), spawn.getZ() + 40);
+        long timeBefore = world.getTimeOfDay();
+        world.setTimeOfDay(6000L); // 正午
+        // 出生点 24 格内 SpawnHelper 不允许刷怪，所以先在 32~48 格范围内找一个谓词能过的落点，
+        // 避免出生点旁边恰好是海洋/树冠导致整块区块刷不出东西（旧版固定用 +40 会偶发 0 只）。
+        BlockPos surface = findSpawnableColumn(world, spawn);
+        world.setTimeOfDay(timeBefore);
+        if (surface == null) {
+            check("真实刷怪流程：32~48 格内找到可生成落点", false);
+            return;
+        }
         // 假玩家：SpawnHelper 需要"24 格外有玩家"才允许生成，放在 32 格外留出抖动余量
         ServerPlayerEntity fake = addFakePlayer(server, world,
                 new Vec3d(surface.getX() + 32, surface.getY(), surface.getZ()));
-        long timeBefore = world.getTimeOfDay();
         world.setTimeOfDay(6000L); // 正午
         try {
             for (int i = 0; i < 300; i++) {
@@ -737,11 +769,32 @@ public final class SeraphSelfTest {
         }
         Box box = Box.of(new Vec3d(surface.getX() + 0.5, surface.getY() + 0.5, surface.getZ() + 0.5), 48.0, 48.0, 48.0);
         List<EntityCancer> spawned = world.getEntitiesByClass(EntityCancer.class, box, entity -> true);
-        HBR_MC.LOGGER.info("[自测] 真实刷怪流程（正午）生成 {} 只星癌体", spawned.size());
+        HBR_MC.LOGGER.info("[自测] 真实刷怪流程（正午，落点 {}）生成 {} 只星癌体", surface, spawned.size());
         check("正午用真实 SpawnHelper 能刷出星癌体（实际 " + spawned.size() + " 只）", !spawned.isEmpty());
         for (EntityCancer cancer : spawned) {
             cancer.discard();
         }
+    }
+
+    /** 在出生点 32~48 格外的网格里找一个当前条件下能生成星癌体的地表落点。 */
+    private static BlockPos findSpawnableColumn(ServerWorld world, BlockPos spawn) {
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                if (dx * dx + dz * dz < 4) {
+                    continue; // 距离 < 32 格，SpawnHelper 会因"出生点 24 格内"拒绝
+                }
+                int x = spawn.getX() + dx * 16;
+                int z = spawn.getZ() + dz * 16;
+                int y = world.getTopY(SpawnRestriction.getHeightmapType(ModEntities.C_SLASHER), x, z);
+                BlockPos feet = new BlockPos(x, y, z);
+                if (EntityCancer.canSpawn(ModEntities.C_SLASHER, world,
+                        net.minecraft.entity.SpawnReason.NATURAL, feet, world.getRandom())) {
+                    HBR_MC.LOGGER.info("[自测] 真实刷怪测试落点：{}", feet);
+                    return feet;
+                }
+            }
+        }
+        return null;
     }
 
     /**

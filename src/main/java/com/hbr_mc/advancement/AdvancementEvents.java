@@ -13,8 +13,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
  * <ul>
  *   <li>玩家进服 → 自动完成根进度 {@code main/root}；</li>
  *   <li>玩家 A 主手持炽天使打中玩家 B → B 获得 {@code main/kulu_baka}；</li>
- *   <li>玩家 A 主手持炽天使杀死玩家 B，且 {@link AdvancementConfig#ALLOW_SPOILERS} →
- *       B 获得 {@code main/kula}（剧透进度，默认关闭）。</li>
+ *   <li>玩家 A 主手持炽天使杀死玩家 B，且 {@link com.hbr_mc.config.HbrCommonConfig#allowSpoilers()} →
+ *       B 获得 {@code main/kula}（剧透进度，默认关闭；可在配置界面或 {@code /hbr_mc spoilers} 里开）。</li>
  * </ul>
  */
 public final class AdvancementEvents {
@@ -56,7 +56,7 @@ public final class AdvancementEvents {
     }
 
     private static void afterDeath(LivingEntity entity, DamageSource source) {
-        if (!AdvancementConfig.ALLOW_SPOILERS) {
+        if (!com.hbr_mc.config.HbrCommonConfig.allowSpoilers()) {
             return;
         }
         if (!(entity instanceof ServerPlayerEntity target)) {

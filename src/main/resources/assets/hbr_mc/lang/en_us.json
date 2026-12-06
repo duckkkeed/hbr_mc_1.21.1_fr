@@ -177,5 +177,23 @@
   "command.hbr_mc.seraph.no_item": "Hold a Seraph weapon in your main hand.",
   "command.hbr_mc.seraph.info": "Lv.%s (%s/%s)  Boost %s/%s  Breakthrough %s/%s",
   "command.hbr_mc.seraph.attr": "Attributes: %s",
-  "command.hbr_mc.seraph.skill": "Skill %s: Lv.%s, %s/%s left"
+  "command.hbr_mc.seraph.skill": "Skill %s: Lv.%s, %s/%s left",
+
+  "text.hbr_mc.config.title": "HBR_MC Settings",
+  "text.hbr_mc.config.category.hud": "DP HUD",
+  "text.hbr_mc.config.category.progression": "Progression",
+  "text.hbr_mc.config.allow_spoilers": "Allow spoiler advancements",
+  "text.hbr_mc.config.allow_spoilers.tooltip": "When enabled, killing a player with a Seraph weapon grants the hidden advancement main/kula (original ALLOW_SPOILERS).",
+  "text.hbr_mc.dp.render_bars": "Render DP bars",
+  "text.hbr_mc.dp.render_bars.tooltip": "Shows the DP bar above living entities (original RENDER_DP).",
+  "text.hbr_mc.dp.height_offset": "Height offset (blocks)",
+  "text.hbr_mc.dp.height_offset.tooltip": "Offset of the bar above the entity's head (original GUI_Y = 0.5).",
+  "text.hbr_mc.dp.max_distance": "Max distance (blocks)",
+  "text.hbr_mc.dp.max_distance.tooltip": "Entities farther than this won't show a DP bar (original: 64).",
+  "text.hbr_mc.dp.hud_size": "Bar width",
+  "text.hbr_mc.dp.hud_size.tooltip": "Half width of the DP bar in HUD units (original: 20).",
+  "key.hbr_mc.config": "Open HBR_MC settings",
+  "key.categories.hbr_mc": "HBR_MC",
+  "command.hbr_mc.spoilers.query": "Spoiler advancements: %s",
+  "command.hbr_mc.spoilers.set": "Spoiler advancements set to %s"
 }

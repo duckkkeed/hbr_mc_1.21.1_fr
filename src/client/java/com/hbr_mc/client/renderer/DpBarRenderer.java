@@ -1,5 +1,6 @@
 package com.hbr_mc.client.renderer;
 
+import com.hbr_mc.client.config.DpClientConfig;
 import com.hbr_mc.combat.DpConfig;
 import com.hbr_mc.combat.DpService;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
@@ -29,6 +30,9 @@ import net.minecraft.util.math.Vec3d;
  * 然后套用相机旋转（广告牌）与 {@code 0.026666672} 缩放，再用"像素单位"画四边形，
  * 数值与原版 RenderDP 一一对应（见 {@link DpConfig}）。
  *
+ * <p>原版那四个可调项（{@code RENDER_DP} / {@code GUI_Y} / {@code MAX_RENDER_HUD_DISTANCE} /
+ * {@code RENDER_HUD_SIZE}）由客户端配置 {@link DpClientConfig} 提供，界面见 Cloth Config 的 DP 设置页。
+ *
  * <p>DP 数值来自 {@link DpService#dp} / {@link DpService#dpMax}，所以
  * 玩家（武器耐久）与星癌体（吸收值当壳）共用同一套渲染逻辑。
  */
@@ -42,7 +46,8 @@ public final class DpBarRenderer {
     }
 
     private static void render(WorldRenderContext context) {
-        if (!DpConfig.RENDER_BARS) {
+        DpClientConfig config = DpClientConfig.get();
+        if (!config.renderBars) {
             return;
         }
         ClientWorld world = context.world();
@@ -65,14 +70,14 @@ public final class DpBarRenderer {
                 continue;
             }
             Vec3d pos = living.getLerpedPos(tickDelta);
-            if (pos.squaredDistanceTo(cameraPos) > (double) (DpConfig.MAX_RENDER_DISTANCE * DpConfig.MAX_RENDER_DISTANCE)) {
+            if (pos.squaredDistanceTo(cameraPos) > (double) (config.maxRenderDistance * config.maxRenderDistance)) {
                 continue;
             }
 
             float ratio = Math.max(0.0F, Math.min(1.0F, DpService.dp(living) / max));
             matrices.push();
             matrices.translate(pos.x - cameraPos.x,
-                    pos.y + living.getHeight() + DpConfig.HEIGHT_OFFSET - cameraPos.y,
+                    pos.y + living.getHeight() + config.heightOffset - cameraPos.y,
                     pos.z - cameraPos.z);
             matrices.multiply(camera.getRotation());
             // 与原版一致：负缩放把 Y 轴翻正（相机旋转后 +Y 朝下）
@@ -84,7 +89,7 @@ public final class DpBarRenderer {
             //  - getDebugQuads() 是 QUADS + DISABLE_CULLING，正好适合这种"两块矩形广告牌"。
             VertexConsumer buffer = consumers.getBuffer(RenderLayer.getDebugQuads());
             MatrixStack.Entry entry = matrices.peek();
-            float size = DpConfig.HUD_SIZE;
+            float size = config.hudSize;
             float barHeight = DpConfig.BAR_HEIGHT;
             float padding = DpConfig.BAR_PADDING;
 

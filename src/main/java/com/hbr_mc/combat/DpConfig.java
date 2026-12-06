@@ -3,8 +3,10 @@ package com.hbr_mc.combat;
 /**
  * DP 系统的开关与数值，对应 1.12.2 {@code ModConfig.COMBAT} / {@code ModConfig.GUI_CONF} 里与 DP 有关的部分。
  *
- * <p>1.12.2 这些值来自 Forge 配置文件；本工程目前不做配置界面，先抽成常量并保留原版默认值，
- * 想改行为直接改这里（注释里写了影响面）。
+ * <p>规则开关（壳是否严格、玩家 DP 等）是编译期常量，改行为直接改这里。
+ * HUD 的四个可调项（{@link #RENDER_BARS}、{@link #MAX_RENDER_DISTANCE}、{@link #HEIGHT_OFFSET}、
+ * {@link #HUD_SIZE}）<b>只是默认值</b>：客户端会用 {@code com.hbr_mc.client.config.DpClientConfig}
+ * 读取 {@code config/hbr_mc/dp-client.json} 覆盖它们，界面是 Cloth Config 的“DP HUD 设置”。
  */
 public final class DpConfig {
 

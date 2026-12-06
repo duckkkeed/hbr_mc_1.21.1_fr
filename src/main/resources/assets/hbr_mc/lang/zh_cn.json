@@ -177,5 +177,23 @@
   "command.hbr_mc.seraph.no_item": "主手需要持有一把 Seraph 武器",
   "command.hbr_mc.seraph.info": "Lv.%s (%s/%s)  强化 %s/%s  突破 %s/%s",
   "command.hbr_mc.seraph.attr": "六维：%s",
-  "command.hbr_mc.seraph.skill": "技能槽 %s：等级 %s，剩余 %s/%s"
+  "command.hbr_mc.seraph.skill": "技能槽 %s：等级 %s，剩余 %s/%s",
+
+  "text.hbr_mc.config.title": "HBR_MC 设置",
+  "text.hbr_mc.config.category.hud": "DP HUD",
+  "text.hbr_mc.config.category.progression": "进度",
+  "text.hbr_mc.config.allow_spoilers": "允许剧透进度",
+  "text.hbr_mc.config.allow_spoilers.tooltip": "开启后，用炽天使击杀玩家会授予隐藏进度「藏。」（对应原版 ALLOW_SPOILERS）。",
+  "text.hbr_mc.dp.render_bars": "显示头顶 DP 条",
+  "text.hbr_mc.dp.render_bars.tooltip": "在生物头顶绘制 DP 条（对应原版 RENDER_DP）。",
+  "text.hbr_mc.dp.height_offset": "高度偏移（格）",
+  "text.hbr_mc.dp.height_offset.tooltip": "条相对实体头顶的偏移（原版 GUI_Y = 0.5）。",
+  "text.hbr_mc.dp.max_distance": "最大显示距离（格）",
+  "text.hbr_mc.dp.max_distance.tooltip": "超过这个距离的生物不显示 DP 条（原版 64）。",
+  "text.hbr_mc.dp.hud_size": "条宽",
+  "text.hbr_mc.dp.hud_size.tooltip": "DP 条的半宽，HUD 单位（原版 20）。",
+  "key.hbr_mc.config": "打开 HBR_MC 设置",
+  "key.categories.hbr_mc": "HBR_MC",
+  "command.hbr_mc.spoilers.query": "剧透进度：%s",
+  "command.hbr_mc.spoilers.set": "剧透进度已设为 %s"
 }

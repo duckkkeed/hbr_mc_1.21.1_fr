@@ -9,6 +9,12 @@ repositories {
 	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
+
+	// Cloth Config API（配置界面库）
+	maven {
+		name = "shedaniel"
+		url = "https://maven.shedaniel.me/"
+	}
 }
 
 loom {
@@ -41,6 +47,13 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Cloth Config API：声明式配置界面（DP 的 GUI 配置界面用）
+	// 15.x 对应 Minecraft 1.21 / 1.21.1。
+	// 目前只是编译/运行依赖；要让打出来的 jar 自带它，把下面一行改成 modImplementation + include：
+	//   include modImplementation("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}")
+	// 并在 fabric.mod.json 的 depends 里加 "cloth-config": ">=15.0.0"。
+	modImplementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
 }
 
 processResources {

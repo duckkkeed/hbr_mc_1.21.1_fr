@@ -1,0 +1,86 @@
+package com.hbr_mc.client.config;
+
+import com.hbr_mc.combat.DpConfig;
+import com.hbr_mc.config.HbrCommonConfig;
+import me.shedaniel.clothconfig2.api.ConfigBuilder;
+import me.shedaniel.clothconfig2.api.ConfigCategory;
+import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+
+/**
+ * HBR_MC 的配置界面（Cloth Config）。
+ *
+ * <p>两个分类：
+ * <ul>
+ *   <li><b>DP HUD</b>：对应 1.12.2 {@code GUI_CONF} 的四个字段
+ *       （{@code RENDER_DP} / {@code GUI_Y} / {@code MAX_RENDER_HUD_DISTANCE} / {@code RENDER_HUD_SIZE}）；</li>
+ *   <li><b>进度</b>：对应 {@code ALLOW_SPOILERS}（PvP 击杀时是否授予隐藏进度 {@code main/kula}）。</li>
+ * </ul>
+ *
+ * <p>入口见 {@code HBR_MCClient}：默认按键 {@code K}，或客户端命令 {@code /hbrconfig}（{@code /dpconfig} 也可）。
+ */
+public final class HbrConfigScreen {
+
+    private HbrConfigScreen() {
+    }
+
+    public static Screen create(Screen parent) {
+        DpClientConfig dp = DpClientConfig.get();
+
+        ConfigBuilder builder = ConfigBuilder.create()
+                .setParentScreen(parent)
+                .setTitle(Text.translatable("text.hbr_mc.config.title"))
+                .setSavingRunnable(() -> {
+                    dp.save();
+                    HbrCommonConfig.save();
+                });
+        ConfigEntryBuilder entries = builder.entryBuilder();
+
+        // ------------------------------------------------------------ DP HUD --
+        ConfigCategory hud = builder.getOrCreateCategory(Text.translatable("text.hbr_mc.config.category.hud"));
+        hud.addEntry(entries
+                .startBooleanToggle(Text.translatable("text.hbr_mc.dp.render_bars"), dp.renderBars)
+                .setDefaultValue(DpConfig.RENDER_BARS)
+                .setTooltip(Text.translatable("text.hbr_mc.dp.render_bars.tooltip"))
+                .setSaveConsumer(value -> dp.renderBars = value)
+                .build());
+        hud.addEntry(entries
+                .startFloatField(Text.translatable("text.hbr_mc.dp.height_offset"), dp.heightOffset)
+                .setDefaultValue(DpConfig.HEIGHT_OFFSET)
+                .setMin(0.0F)
+                .setMax(5.0F)
+                .setTooltip(Text.translatable("text.hbr_mc.dp.height_offset.tooltip"))
+                .setSaveConsumer(value -> dp.heightOffset = value)
+                .build());
+        hud.addEntry(entries
+                .startFloatField(Text.translatable("text.hbr_mc.dp.max_distance"), dp.maxRenderDistance)
+                .setDefaultValue(DpConfig.MAX_RENDER_DISTANCE)
+                .setMin(8.0F)
+                .setMax(512.0F)
+                .setTooltip(Text.translatable("text.hbr_mc.dp.max_distance.tooltip"))
+                .setSaveConsumer(value -> dp.maxRenderDistance = value)
+                .build());
+        hud.addEntry(entries
+                .startFloatField(Text.translatable("text.hbr_mc.dp.hud_size"), dp.hudSize)
+                .setDefaultValue(DpConfig.HUD_SIZE)
+                .setMin(4.0F)
+                .setMax(128.0F)
+                .setTooltip(Text.translatable("text.hbr_mc.dp.hud_size.tooltip"))
+                .setSaveConsumer(value -> dp.hudSize = value)
+                .build());
+
+        // ------------------------------------------------------------ 进度 --
+        ConfigCategory progression = builder.getOrCreateCategory(
+                Text.translatable("text.hbr_mc.config.category.progression"));
+        progression.addEntry(entries
+                .startBooleanToggle(Text.translatable("text.hbr_mc.config.allow_spoilers"),
+                        HbrCommonConfig.allowSpoilers())
+                .setDefaultValue(false)
+                .setTooltip(Text.translatable("text.hbr_mc.config.allow_spoilers.tooltip"))
+                .setSaveConsumer(HbrCommonConfig::setAllowSpoilers)
+                .build());
+
+        return builder.build();
+    }
+}

@@ -40,8 +40,12 @@ public class HBR_MC implements ModInitializer {
 
 		com.hbr_mc.worldgen.HBR_MCWorldGen.register();
 
+		// 通用配置（config/hbr_mc/common.json）：尽早读，供进度系统等逻辑使用
+		com.hbr_mc.config.HbrCommonConfig.load();
+
 		CommandSeraphTP.register();
 		com.hbr_mc.command.CommandSeraph.register();
+		com.hbr_mc.command.CommandHbrConfig.register();
 
 		com.hbr_mc.event.SeraphDamageAbsorb.register();
 		com.hbr_mc.advancement.AdvancementEvents.register();

@@ -1,6 +1,8 @@
 package com.hbr_mc.client;
 
 import com.hbr_mc.HBR_MC;
+import com.hbr_mc.client.config.DpClientConfig;
+import com.hbr_mc.client.config.HbrConfigScreen;
 import com.hbr_mc.client.renderer.CancerRenderers;
 import com.hbr_mc.client.renderer.DpBarRenderer;
 import com.hbr_mc.client.renderer.HBRProjectileRenderer;
@@ -10,11 +12,19 @@ import com.hbr_mc.client.tooltip.TooltipStyleManager;
 import com.hbr_mc.entity.ModEntities;
 import com.hbr_mc.item.seraph.EnumSeraphRarity;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
 
 public class HBR_MCClient implements ClientModInitializer {
 
@@ -41,6 +51,10 @@ public class HBR_MCClient implements ClientModInitializer {
         // 头顶 DP 条（对应 1.12.2 RenderDP）
         DpBarRenderer.register();
 
+        // DP HUD 客户端配置（Cloth Config）：读取 config/hbr_mc/dp-client.json，并注册打开界面的入口
+        DpClientConfig.load();
+        registerDpConfigEntry();
+
         // 其它物品沿用原版提示框外观。
         // 若想给"所有物品"统一换配色，去掉下面这行注释并改成你的颜色：
         // TooltipStyleManager.setStyle(TooltipStyle.ofSolidBorder(0xCC0B1A2A, 0xFF35D6FF));
@@ -48,6 +62,35 @@ public class HBR_MCClient implements ClientModInitializer {
         registerDebugOverrides();
 
         HBR_MC.LOGGER.info("Hello Fabric client!");
+    }
+
+    /**
+     * 模组配置界面的入口（Cloth Config）：DP HUD + 进度（剧透开关）。
+     *
+     * <p>三种打开方式：默认按键 {@code K}（可在“控制”里改）、客户端命令 {@code /hbrconfig} 或 {@code /dpconfig}。
+     */
+    private static void registerDpConfigEntry() {
+        KeyBinding openConfig = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.hbr_mc.config", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.hbr_mc"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openConfig.wasPressed()) {
+                client.setScreen(HbrConfigScreen.create(client.currentScreen));
+            }
+        });
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            dispatcher.register(ClientCommandManager.literal("hbrconfig").executes(context -> {
+                MinecraftClient client = MinecraftClient.getInstance();
+                client.setScreen(HbrConfigScreen.create(client.currentScreen));
+                return 1;
+            }));
+            // 旧名字保留，避免之前记成 /dpconfig 的玩家失效
+            dispatcher.register(ClientCommandManager.literal("dpconfig").executes(context -> {
+                MinecraftClient client = MinecraftClient.getInstance();
+                client.setScreen(HbrConfigScreen.create(client.currentScreen));
+                return 1;
+            }));
+        });
     }
 
     /**
