@@ -3,10 +3,16 @@ package com.hbr_mc.combat;
 /**
  * DP 系统的开关与数值，对应 1.12.2 {@code ModConfig.COMBAT} / {@code ModConfig.GUI_CONF} 里与 DP 有关的部分。
  *
- * <p>规则开关（壳是否严格、玩家 DP 等）是编译期常量，改行为直接改这里。
+ * <p><b>规则开关</b>：
+ * <ul>
+ *   <li>{@link #STRICT_SHELL} 与 {@link #PLAYER_DP_FILTER_ENVIRONMENTAL} 只是默认值，
+ *       运行时由 {@code com.hbr_mc.config.HbrCommonConfig}（{@code config/hbr_mc/common.json}）
+ *       覆盖，可在 Cloth Config 的“HBR_MC 设置 → 规则”或 {@code /hbr_mc} 命令里改；</li>
+ *   <li>{@link #PLAYER_DP_ENABLED} 与 {@link #PLAYER_MELEE_REWORK} 仍是编译期常量。</li>
+ * </ul>
  * HUD 的四个可调项（{@link #RENDER_BARS}、{@link #MAX_RENDER_DISTANCE}、{@link #HEIGHT_OFFSET}、
- * {@link #HUD_SIZE}）<b>只是默认值</b>：客户端会用 {@code com.hbr_mc.client.config.DpClientConfig}
- * 读取 {@code config/hbr_mc/dp-client.json} 覆盖它们，界面是 Cloth Config 的“DP HUD 设置”。
+ * {@link #HUD_SIZE}）也是默认值：客户端会用 {@code com.hbr_mc.client.config.DpClientConfig}
+ * 读取 {@code config/hbr_mc/dp-client.json} 覆盖它们。
  */
 public final class DpConfig {
 
@@ -21,6 +27,8 @@ public final class DpConfig {
      * <p>原版语义：{@code absorptionAmount > 0} 时，只有"能破壳"的伤害来源
      * （炽天使持有者、本 mod 的弹丸、虚空）才打得进去；其它来源完全免疫。
      * 设成 {@code false} 则退化为"原版吸收值"（任何伤害都能磨壳）。
+     *
+     * <p>这里只是默认值（{@code true}），运行时由 {@code HbrCommonConfig#strictShell()} 覆盖。
      */
     public static final boolean STRICT_SHELL = true;
 
@@ -33,6 +41,9 @@ public final class DpConfig {
      * <p>原版 {@code ItemSeraphBase#onHit} <b>不</b>过滤来源，于是摔落、虚空、窒息都会被武器耐久吃掉
      * （拿着炽天使掉不进虚空）。这里保留原行为（{@code false}）；设成 {@code true} 时
      * 只吸收战斗伤害，环境伤害正常结算。
+     *
+     * <p>这里只是默认值（{@code false}），运行时由
+     * {@code HbrCommonConfig#playerDpFilterEnvironmental()} 覆盖。
      */
     public static final boolean PLAYER_DP_FILTER_ENVIRONMENTAL = false;
 

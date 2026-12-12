@@ -11,10 +11,11 @@ import net.minecraft.text.Text;
 /**
  * HBR_MC 的配置界面（Cloth Config）。
  *
- * <p>两个分类：
+ * <p>三个分类：
  * <ul>
  *   <li><b>DP HUD</b>：对应 1.12.2 {@code GUI_CONF} 的四个字段
  *       （{@code RENDER_DP} / {@code GUI_Y} / {@code MAX_RENDER_HUD_DISTANCE} / {@code RENDER_HUD_SIZE}）；</li>
+ *   <li><b>规则</b>：严格壳（{@code STRICT_SHELL}）与环境伤害过滤（{@code PLAYER_DP_FILTER_ENVIRONMENTAL}）；</li>
  *   <li><b>进度</b>：对应 {@code ALLOW_SPOILERS}（PvP 击杀时是否授予隐藏进度 {@code main/kula}）。</li>
  * </ul>
  *
@@ -68,6 +69,23 @@ public final class HbrConfigScreen {
                 .setMax(128.0F)
                 .setTooltip(Text.translatable("text.hbr_mc.dp.hud_size.tooltip"))
                 .setSaveConsumer(value -> dp.hudSize = value)
+                .build());
+
+        // ------------------------------------------------------------ 规则 --
+        ConfigCategory rules = builder.getOrCreateCategory(Text.translatable("text.hbr_mc.config.category.rules"));
+        rules.addEntry(entries
+                .startBooleanToggle(Text.translatable("text.hbr_mc.config.strict_shell"),
+                        HbrCommonConfig.strictShell())
+                .setDefaultValue(DpConfig.STRICT_SHELL)
+                .setTooltip(Text.translatable("text.hbr_mc.config.strict_shell.tooltip"))
+                .setSaveConsumer(HbrCommonConfig::setStrictShell)
+                .build());
+        rules.addEntry(entries
+                .startBooleanToggle(Text.translatable("text.hbr_mc.config.env_filter"),
+                        HbrCommonConfig.playerDpFilterEnvironmental())
+                .setDefaultValue(DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL)
+                .setTooltip(Text.translatable("text.hbr_mc.config.env_filter.tooltip"))
+                .setSaveConsumer(HbrCommonConfig::setPlayerDpFilterEnvironmental)
                 .build());
 
         // ------------------------------------------------------------ 进度 --

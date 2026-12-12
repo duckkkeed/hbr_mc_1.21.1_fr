@@ -6,6 +6,7 @@ import com.hbr_mc.combat.CombatConfig;
 import com.hbr_mc.combat.CombatUtil;
 import com.hbr_mc.combat.DpConfig;
 import com.hbr_mc.combat.DpService;
+import com.hbr_mc.config.HbrCommonConfig;
 import com.hbr_mc.item.ModItems;
 import com.hbr_mc.item.seraph.ItemSeraphBase;
 import com.hbr_mc.item.seraph.SeraphUtil;
@@ -361,7 +362,7 @@ public abstract class EntityCancer extends HostileEntity {
      */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        if (DpConfig.STRICT_SHELL && getAbsorptionAmount() > 0.0F && !DpService.canBreak(source)) {
+        if (HbrCommonConfig.strictShell() && getAbsorptionAmount() > 0.0F && !DpService.canBreak(source)) {
             return true;
         }
         return super.isInvulnerableTo(source);
@@ -378,7 +379,7 @@ public abstract class EntityCancer extends HostileEntity {
         }
 
         // 壳还完整、且这个来源打不破：原版会播一个"当当"的音效并完全免疫
-        if (DpConfig.STRICT_SHELL && getAbsorptionAmount() > 0.0F && !DpService.canBreak(source)) {
+        if (HbrCommonConfig.strictShell() && getAbsorptionAmount() > 0.0F && !DpService.canBreak(source)) {
             getWorld().playSound(null, getBlockPos(), SoundEvents.BLOCK_ANVIL_PLACE,
                     SoundCategory.HOSTILE, 1.0F, 1.0F);
             return false;

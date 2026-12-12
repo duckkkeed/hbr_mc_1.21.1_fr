@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hbr_mc.HBR_MC;
+import com.hbr_mc.combat.DpConfig;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.Reader;
@@ -15,12 +16,19 @@ import java.nio.file.Path;
 /**
  * 服务端/通用配置，对应 1.12.2 {@code ModConfig.CONFIG} 里的可调项。
  *
- * <p>目前只有 {@code ALLOW_SPOILERS}（进度系统的剧透开关）。
- * 文件：{@code config/hbr_mc/common.json}，由 {@link #load()} 在模组初始化时读取。
+ * <p>目前包含：
+ * <ul>
+ *   <li>{@code ALLOW_SPOILERS}：进度系统的剧透开关；</li>
+ *   <li>{@code STRICT_SHELL}：星癌体壳是否严格免疫（原版默认 {@code true}）；</li>
+ *   <li>{@code PLAYER_DP_FILTER_ENVIRONMENTAL}：玩家 DP 是否过滤环境伤害（原版默认 {@code false}）。</li>
+ * </ul>
  *
- * <p>客户端也可以在 Cloth Config 的“HBR_MC 设置 → 进度”里改这一项；
+ * <p>文件：{@code config/hbr_mc/common.json}，由 {@link #load()} 在模组初始化时读取；
+ * 默认值取自 {@link DpConfig} 里的同名常量，所以没有配置文件时行为与之前一致。
+ *
+ * <p>客户端可以在 Cloth Config 的“HBR_MC 设置”里改这几项；
  * 单人游戏里客户端和服务端共享同一份文件，改完立即生效。
- * 专用服务器以 **服务器上的文件** 为准（也可以用 {@code /hbr_mc spoilers <true|false>} 在线修改）。
+ * 专用服务器以 **服务器上的文件** 为准（也可以用 {@code /hbr_mc} 下的命令在线修改）。
  */
 public final class HbrCommonConfig {
 
@@ -29,6 +37,8 @@ public final class HbrCommonConfig {
             .resolve("hbr_mc").resolve("common.json");
 
     private static boolean allowSpoilers = false;
+    private static boolean strictShell = DpConfig.STRICT_SHELL;
+    private static boolean playerDpFilterEnvironmental = DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL;
 
     private HbrCommonConfig() {
     }
@@ -42,6 +52,24 @@ public final class HbrCommonConfig {
         allowSpoilers = value;
     }
 
+    /** 星癌体的壳是否严格免疫（非破壳伤害完全挡掉）；默认 {@code true}。 */
+    public static boolean strictShell() {
+        return strictShell;
+    }
+
+    public static void setStrictShell(boolean value) {
+        strictShell = value;
+    }
+
+    /** 玩家 DP 是否过滤环境伤害（摔落/虚空/窒息等）；默认 {@code false}（原版行为）。 */
+    public static boolean playerDpFilterEnvironmental() {
+        return playerDpFilterEnvironmental;
+    }
+
+    public static void setPlayerDpFilterEnvironmental(boolean value) {
+        playerDpFilterEnvironmental = value;
+    }
+
     public static void load() {
         if (!Files.isRegularFile(FILE)) {
             return;
@@ -51,6 +79,12 @@ public final class HbrCommonConfig {
             if (json.has("allowSpoilers")) {
                 allowSpoilers = json.get("allowSpoilers").getAsBoolean();
             }
+            if (json.has("strictShell")) {
+                strictShell = json.get("strictShell").getAsBoolean();
+            }
+            if (json.has("playerDpFilterEnvironmental")) {
+                playerDpFilterEnvironmental = json.get("playerDpFilterEnvironmental").getAsBoolean();
+            }
         } catch (Exception e) {
             HBR_MC.LOGGER.warn("[配置] 读取通用配置失败，使用默认值：{}", FILE, e);
         }
@@ -59,6 +93,8 @@ public final class HbrCommonConfig {
     public static void save() {
         JsonObject json = new JsonObject();
         json.addProperty("allowSpoilers", allowSpoilers);
+        json.addProperty("strictShell", strictShell);
+        json.addProperty("playerDpFilterEnvironmental", playerDpFilterEnvironmental);
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

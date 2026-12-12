@@ -2,6 +2,7 @@ package com.hbr_mc.event;
 
 import com.hbr_mc.combat.DpConfig;
 import com.hbr_mc.combat.DpService;
+import com.hbr_mc.config.HbrCommonConfig;
 import com.hbr_mc.item.seraph.ItemSeraphBase;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.LivingEntity;
@@ -76,7 +77,7 @@ public final class SeraphDamageAbsorb {
             return true;
         }
         // 可选：过滤环境伤害（原版不过滤）
-        if (DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL && !(source.getAttacker() instanceof LivingEntity)) {
+        if (HbrCommonConfig.playerDpFilterEnvironmental() && !(source.getAttacker() instanceof LivingEntity)) {
             return true;
         }
 

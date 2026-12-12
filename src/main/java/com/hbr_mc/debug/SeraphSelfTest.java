@@ -6,6 +6,8 @@ import com.hbr_mc.attribute.ModAttributes;
 import com.hbr_mc.block.ModBlocks;
 import com.hbr_mc.combat.CombatConfig;
 import com.hbr_mc.combat.CombatUtil;
+import com.hbr_mc.combat.DpConfig;
+import com.hbr_mc.config.HbrCommonConfig;
 import com.hbr_mc.combat.DpService;
 import com.hbr_mc.entity.EntityCancer;
 import com.hbr_mc.entity.EntitySmallHopper;
@@ -350,26 +352,35 @@ public final class SeraphSelfTest {
     }
 
     /**
-     * 通用配置 / {@code ALLOW_SPOILERS}：验证 {@code /hbr_mc spoilers} 命令能改内存值并落盘，
-     * 再用文件里的值重新加载一次确认往返一致（最后恢复原值）。
+     * 通用配置：ALLOW_SPOILERS / STRICT_SHELL / PLAYER_DP_FILTER_ENVIRONMENTAL。
+     * 验证默认常量、命令修改、文件往返（最后恢复原值）。
      */
     private static void checkCommonConfig(MinecraftServer server) {
-        boolean before = com.hbr_mc.config.HbrCommonConfig.allowSpoilers();
+        boolean spoilers = HbrCommonConfig.allowSpoilers();
+        boolean strict = HbrCommonConfig.strictShell();
+        boolean filter = HbrCommonConfig.playerDpFilterEnvironmental();
         try {
+            check("DpConfig 默认值保持：严格壳 = true", DpConfig.STRICT_SHELL);
+            check("DpConfig 默认值保持：环境伤害过滤 = false", !DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL);
+
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc spoilers true");
-            check("配置命令 /hbr_mc spoilers 可执行（开启后 allowSpoilers = true）",
-                    com.hbr_mc.config.HbrCommonConfig.allowSpoilers());
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc strict_shell false");
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc env_filter true");
+            check("三项规则命令生效",
+                    HbrCommonConfig.allowSpoilers()
+                            && !HbrCommonConfig.strictShell()
+                            && HbrCommonConfig.playerDpFilterEnvironmental());
 
-            com.hbr_mc.config.HbrCommonConfig.load();
-            check("配置能从 common.json 重新加载（true）",
-                    com.hbr_mc.config.HbrCommonConfig.allowSpoilers());
-
-            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc spoilers false");
-            check("命令关闭剧透后 allowSpoilers = false",
-                    !com.hbr_mc.config.HbrCommonConfig.allowSpoilers());
+            HbrCommonConfig.load();
+            check("三项都能从 common.json 重新加载",
+                    HbrCommonConfig.allowSpoilers()
+                            && !HbrCommonConfig.strictShell()
+                            && HbrCommonConfig.playerDpFilterEnvironmental());
         } finally {
-            com.hbr_mc.config.HbrCommonConfig.setAllowSpoilers(before);
-            com.hbr_mc.config.HbrCommonConfig.save();
+            HbrCommonConfig.setAllowSpoilers(spoilers);
+            HbrCommonConfig.setStrictShell(strict);
+            HbrCommonConfig.setPlayerDpFilterEnvironmental(filter);
+            HbrCommonConfig.save();
         }
     }
 

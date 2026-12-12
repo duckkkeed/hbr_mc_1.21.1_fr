@@ -181,7 +181,12 @@
 
   "text.hbr_mc.config.title": "HBR_MC 设置",
   "text.hbr_mc.config.category.hud": "DP HUD",
+  "text.hbr_mc.config.category.rules": "规则",
   "text.hbr_mc.config.category.progression": "进度",
+  "text.hbr_mc.config.strict_shell": "严格壳",
+  "text.hbr_mc.config.strict_shell.tooltip": "星癌体的壳只允许炽天使持有者、本 mod 弹丸、虚空打破；其它伤害完全免疫（对应原版 STRICT_SHELL）。",
+  "text.hbr_mc.config.env_filter": "玩家 DP 过滤环境伤害",
+  "text.hbr_mc.config.env_filter.tooltip": "开启后摔落/虚空/窒息等环境伤害不再被炽天使 DP 吸收。默认关闭（原版行为）。",
   "text.hbr_mc.config.allow_spoilers": "允许剧透进度",
   "text.hbr_mc.config.allow_spoilers.tooltip": "开启后，用炽天使击杀玩家会授予隐藏进度「藏。」（对应原版 ALLOW_SPOILERS）。",
   "text.hbr_mc.dp.render_bars": "显示头顶 DP 条",
@@ -195,5 +200,9 @@
   "key.hbr_mc.config": "打开 HBR_MC 设置",
   "key.categories.hbr_mc": "HBR_MC",
   "command.hbr_mc.spoilers.query": "剧透进度：%s",
-  "command.hbr_mc.spoilers.set": "剧透进度已设为 %s"
+  "command.hbr_mc.spoilers.set": "剧透进度已设为 %s",
+  "command.hbr_mc.strict_shell.query": "严格壳：%s",
+  "command.hbr_mc.strict_shell.set": "严格壳已设为 %s",
+  "command.hbr_mc.env_filter.query": "玩家 DP 环境伤害过滤：%s",
+  "command.hbr_mc.env_filter.set": "玩家 DP 环境伤害过滤已设为 %s"
 }
