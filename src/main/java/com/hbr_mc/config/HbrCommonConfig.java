@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import com.hbr_mc.HBR_MC;
 import com.hbr_mc.advancement.AdvancementConfig;
 import com.hbr_mc.combat.DpConfig;
+import com.hbr_mc.event.BanHeal;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.Reader;
@@ -22,11 +23,13 @@ import java.nio.file.Path;
  *   <li>{@code ALLOW_SPOILERS}：进度系统的剧透开关；</li>
  *   <li>{@code CRYSTAL_PER_TASK / GOAL / CHALLENGE}：进度奖励的免费石英数量；</li>
  *   <li>{@code STRICT_SHELL}：星癌体壳是否严格免疫（原版默认 {@code true}）；</li>
- *   <li>{@code PLAYER_DP_FILTER_ENVIRONMENTAL}：玩家 DP 是否过滤环境伤害（原版默认 {@code false}）。</li>
+ *   <li>{@code PLAYER_DP_FILTER_ENVIRONMENTAL}：玩家 DP 是否过滤环境伤害（原版默认 {@code false}）；</li>
+ *   <li>{@code BAN_HEAL}：玩家禁疗总开关（原版默认 {@code true}，见 {@link BanHeal}）。</li>
  * </ul>
  *
  * <p>文件：{@code config/hbr_mc/common.json}，由 {@link #load()} 在模组初始化时读取；
- * 默认值取自 {@link AdvancementConfig} / {@link DpConfig} 里的同名常量，所以没有配置文件时行为与原版一致。
+ * 默认值取自 {@link AdvancementConfig} / {@link DpConfig} / {@link BanHeal} 里的同名常量，
+ * 所以没有配置文件时行为与原版一致。
  *
  * <p>客户端可以在 Cloth Config 的“HBR_MC 设置”里改这几项；
  * 单人游戏里客户端和服务端共享同一份文件，改完立即生效。
@@ -47,6 +50,7 @@ public final class HbrCommonConfig {
     private static int crystalPerChallenge = AdvancementConfig.CRYSTAL_PER_CHALLENGE;
     private static boolean strictShell = DpConfig.STRICT_SHELL;
     private static boolean playerDpFilterEnvironmental = DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL;
+    private static boolean banHeal = BanHeal.DEFAULT_BAN_HEAL;
 
     private HbrCommonConfig() {
     }
@@ -105,6 +109,15 @@ public final class HbrCommonConfig {
         playerDpFilterEnvironmental = value;
     }
 
+    /** 玩家禁疗总开关（原版 {@code BAN_HEAL}）；默认 {@code true}。 */
+    public static boolean banHeal() {
+        return banHeal;
+    }
+
+    public static void setBanHeal(boolean value) {
+        banHeal = value;
+    }
+
     public static void load() {
         if (!Files.isRegularFile(FILE)) {
             return;
@@ -129,6 +142,9 @@ public final class HbrCommonConfig {
             if (json.has("playerDpFilterEnvironmental")) {
                 playerDpFilterEnvironmental = json.get("playerDpFilterEnvironmental").getAsBoolean();
             }
+            if (json.has("banHeal")) {
+                banHeal = json.get("banHeal").getAsBoolean();
+            }
         } catch (Exception e) {
             HBR_MC.LOGGER.warn("[配置] 读取通用配置失败，使用默认值：{}", FILE, e);
         }
@@ -142,6 +158,7 @@ public final class HbrCommonConfig {
         json.addProperty("crystalPerChallenge", crystalPerChallenge);
         json.addProperty("strictShell", strictShell);
         json.addProperty("playerDpFilterEnvironmental", playerDpFilterEnvironmental);
+        json.addProperty("banHeal", banHeal);
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

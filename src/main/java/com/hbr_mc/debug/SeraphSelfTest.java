@@ -14,6 +14,7 @@ import com.hbr_mc.entity.EntityCancer;
 import com.hbr_mc.entity.EntitySmallHopper;
 import com.hbr_mc.entity.ModEntities;
 import com.hbr_mc.entity.projectile.EntityHBRProjectile;
+import com.hbr_mc.event.BanHeal;
 import com.hbr_mc.item.LotteryItem;
 import com.hbr_mc.item.ModItems;
 import com.hbr_mc.item.seraph.EnumBoostType;
@@ -39,6 +40,7 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.ItemCooldownManager;
@@ -140,6 +142,7 @@ public final class SeraphSelfTest {
             checkCancerSpawns(server);
             checkRealSpawner(server);
             checkCancerAttack(server);
+            checkBanHeal(server);
             checkHealStash(server);
             checkClockTower(server);
         } catch (Throwable t) {
@@ -353,19 +356,22 @@ public final class SeraphSelfTest {
     }
 
     /**
-     * 通用配置：ALLOW_SPOILERS / STRICT_SHELL / PLAYER_DP_FILTER_ENVIRONMENTAL 与三项进度奖励石英数。
+     * 通用配置：ALLOW_SPOILERS / STRICT_SHELL / PLAYER_DP_FILTER_ENVIRONMENTAL / BAN_HEAL
+     * 与三项进度奖励石英数。
      * 验证默认常量、命令修改、文件往返（最后恢复原值）。
      */
     private static void checkCommonConfig(MinecraftServer server) {
         boolean spoilers = HbrCommonConfig.allowSpoilers();
         boolean strict = HbrCommonConfig.strictShell();
         boolean filter = HbrCommonConfig.playerDpFilterEnvironmental();
+        boolean banHeal = HbrCommonConfig.banHeal();
         int task = HbrCommonConfig.crystalPerTask();
         int goal = HbrCommonConfig.crystalPerGoal();
         int challenge = HbrCommonConfig.crystalPerChallenge();
         try {
             check("DpConfig 默认值保持：严格壳 = true", DpConfig.STRICT_SHELL);
             check("DpConfig 默认值保持：环境伤害过滤 = false", !DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL);
+            check("BanHeal 默认值保持：BAN_HEAL = true", BanHeal.DEFAULT_BAN_HEAL);
             check("AdvancementConfig 默认值保持：0 / 0 / 6",
                     AdvancementConfig.CRYSTAL_PER_TASK == 0
                             && AdvancementConfig.CRYSTAL_PER_GOAL == 0
@@ -374,10 +380,12 @@ public final class SeraphSelfTest {
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc spoilers true");
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc strict_shell false");
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc env_filter true");
-            check("三项规则命令生效",
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc ban_heal false");
+            check("四项规则命令生效",
                     HbrCommonConfig.allowSpoilers()
                             && !HbrCommonConfig.strictShell()
-                            && HbrCommonConfig.playerDpFilterEnvironmental());
+                            && HbrCommonConfig.playerDpFilterEnvironmental()
+                            && !HbrCommonConfig.banHeal());
 
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc rewards task 2");
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc rewards goal 3");
@@ -388,10 +396,11 @@ public final class SeraphSelfTest {
                             && HbrCommonConfig.crystalPerChallenge() == 4);
 
             HbrCommonConfig.load();
-            check("三项规则 + 三项奖励都能从 common.json 重新加载",
+            check("四项规则 + 三项奖励都能从 common.json 重新加载",
                     HbrCommonConfig.allowSpoilers()
                             && !HbrCommonConfig.strictShell()
                             && HbrCommonConfig.playerDpFilterEnvironmental()
+                            && !HbrCommonConfig.banHeal()
                             && HbrCommonConfig.crystalPerTask() == 2
                             && HbrCommonConfig.crystalPerGoal() == 3
                             && HbrCommonConfig.crystalPerChallenge() == 4);
@@ -399,6 +408,7 @@ public final class SeraphSelfTest {
             HbrCommonConfig.setAllowSpoilers(spoilers);
             HbrCommonConfig.setStrictShell(strict);
             HbrCommonConfig.setPlayerDpFilterEnvironmental(filter);
+            HbrCommonConfig.setBanHeal(banHeal);
             HbrCommonConfig.setCrystalPerTask(task);
             HbrCommonConfig.setCrystalPerGoal(goal);
             HbrCommonConfig.setCrystalPerChallenge(challenge);
@@ -831,8 +841,87 @@ public final class SeraphSelfTest {
     }
 
     /**
+     * BAN_HEAL（玩家禁疗）行为检查，对应 1.12.2 {@code DesignBanHeal}：
+     * 开启时拦掉直接 {@code heal}、再生效果与瞬间治疗；临时放行窗口内允许治疗；
+     * 放行窗口结束/嵌套结束/异常退出都能正确恢复；关闭开关后恢复原版回血；非玩家实体不受影响。
+     */
+    private static void checkBanHeal(MinecraftServer server) {
+        ServerWorld world = server.getOverworld();
+        boolean originalBanHeal = HbrCommonConfig.banHeal();
+        ServerPlayerEntity fake = addFakePlayer(server, world, Vec3d.ofCenter(world.getSpawnPos()));
+        ZombieEntity zombie = null;
+        try {
+            // 开启 BAN_HEAL：直接 heal、再生、瞬间治疗都不应回血
+            HbrCommonConfig.setBanHeal(true);
+            fake.setHealth(5.0F);
+            fake.heal(6.0F);
+            check("BAN_HEAL 开启时直接 heal 被拦截（5.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 5.0F);
+
+            StatusEffects.REGENERATION.value().applyUpdateEffect(fake, 0);
+            check("BAN_HEAL 开启时再生效果不回血（5.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 5.0F);
+
+            StatusEffects.INSTANT_HEALTH.value().applyInstantEffect(null, null, fake, 0, 1.0D);
+            check("BAN_HEAL 开启时瞬间治疗不回血（5.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 5.0F);
+
+            // 临时放行：只允许窗口内的 heal，窗口结束立刻恢复拦截
+            BanHeal.withHealingAllowed(() -> fake.heal(2.0F));
+            check("临时放行窗口内 heal 生效（5.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 7.0F);
+            fake.heal(2.0F);
+            check("临时放行窗口结束后恢复拦截（7.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 7.0F);
+
+            // 放行窗口内抛异常：finally 仍须把放行状态恢复，之后 heal 继续被拦
+            boolean thrown = false;
+            try {
+                BanHeal.withHealingAllowed(() -> {
+                    throw new IllegalStateException("selftest");
+                });
+            } catch (IllegalStateException expected) {
+                thrown = true;
+            }
+            fake.heal(2.0F);
+            check("放行窗口抛异常后仍恢复拦截（7.0 → " + fake.getHealth() + "）",
+                    thrown && fake.getHealth() == 7.0F);
+
+            // 嵌套放行：内层结束后外层仍然放行
+            BanHeal.withHealingAllowed(() -> {
+                BanHeal.withHealingAllowed(() -> fake.heal(1.0F));
+                fake.heal(1.0F);
+            });
+            check("嵌套放行窗口正常叠加（7.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 9.0F);
+
+            // 关闭 BAN_HEAL：恢复原版回血
+            HbrCommonConfig.setBanHeal(false);
+            fake.setHealth(5.0F);
+            fake.heal(2.0F);
+            check("关闭 BAN_HEAL 后 heal 生效（5.0 → " + fake.getHealth() + "）",
+                    fake.getHealth() == 7.0F);
+
+            // 非玩家实体不受 BAN_HEAL 影响
+            HbrCommonConfig.setBanHeal(true);
+            zombie = spawnZombie(server, testPos(server, 6.0D));
+            zombie.setHealth(5.0F);
+            zombie.heal(2.0F);
+            check("BAN_HEAL 开启时非玩家实体仍可回血（5.0 → " + zombie.getHealth() + "）",
+                    zombie.getHealth() == 7.0F);
+        } finally {
+            HbrCommonConfig.setBanHeal(originalBanHeal);
+            if (zombie != null) {
+                zombie.discard();
+            }
+            world.getPlayers().remove(fake);
+        }
+    }
+
+    /**
      * 治疗补给箱（{@code heal_stash} / {@code heal_stash_perma}）的行为检查，对应 1.12.2 {@code BlockHealStash}：
-     * 回血、满修炽天使、清空技能次数、上 200 tick 冷却；一次性版本用后消失，无限版本保留。
+     * 回血（{@code BAN_HEAL} 开启时也能靠临时放行绕过）、满修炽天使、清空技能次数、上 200 tick 冷却；
+     * 一次性版本用后消失，无限版本保留。
      */
     private static void checkHealStash(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
@@ -840,8 +929,11 @@ public final class SeraphSelfTest {
         BlockPos pos = new BlockPos(spawn.getX() + 3,
                 world.getTopY(Heightmap.Type.WORLD_SURFACE, spawn.getX() + 3, spawn.getZ() + 3), spawn.getZ() + 3);
         BlockState oldState = world.getBlockState(pos);
+        boolean originalBanHeal = HbrCommonConfig.banHeal();
         ServerPlayerEntity fake = addFakePlayer(server, world, Vec3d.ofCenter(pos));
         try {
+            // 强制开启禁疗：补给箱必须靠临时放行才能回血，避免 run/config 中的自定义值让这项检查失真
+            HbrCommonConfig.setBanHeal(true);
             // 一次性补给箱
             world.setBlockState(pos, ModBlocks.HEAL_STASH.getDefaultState());
             fake.setHealth(5.0F);
@@ -870,6 +962,7 @@ public final class SeraphSelfTest {
             check("无限补给箱可重复使用（方块保留）", !world.getBlockState(pos).isAir());
             check("无限补给箱回复生命（5.0 → " + fake.getHealth() + "）", fake.getHealth() > 5.0F);
         } finally {
+            HbrCommonConfig.setBanHeal(originalBanHeal);
             world.setBlockState(pos, oldState);
             world.getPlayers().remove(fake);
         }

@@ -19,6 +19,7 @@ import java.util.function.Supplier;
  * /hbr_mc spoilers      [true|false]            # ALLOW_SPOILERS
  * /hbr_mc strict_shell  [true|false]            # STRICT_SHELL
  * /hbr_mc env_filter    [true|false]            # PLAYER_DP_FILTER_ENVIRONMENTAL
+ * /hbr_mc ban_heal      [true|false]            # BAN_HEAL
  * /hbr_mc rewards       [task|goal|challenge] [count]   # 进度奖励石英数
  * </pre>
  *
@@ -41,6 +42,8 @@ public final class CommandHbrConfig {
                         .then(booleanOption("env_filter", "command.hbr_mc.env_filter",
                                 HbrCommonConfig::playerDpFilterEnvironmental,
                                 HbrCommonConfig::setPlayerDpFilterEnvironmental))
+                        .then(booleanOption("ban_heal", "command.hbr_mc.ban_heal",
+                                HbrCommonConfig::banHeal, HbrCommonConfig::setBanHeal))
                         .then(CommandManager.literal("rewards")
                                 .executes(context -> {
                                     context.getSource().sendFeedback(

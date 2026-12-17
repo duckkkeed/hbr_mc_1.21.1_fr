@@ -3,6 +3,7 @@ package com.hbr_mc.client.config;
 import com.hbr_mc.advancement.AdvancementConfig;
 import com.hbr_mc.combat.DpConfig;
 import com.hbr_mc.config.HbrCommonConfig;
+import com.hbr_mc.event.BanHeal;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
@@ -16,7 +17,8 @@ import net.minecraft.text.Text;
  * <ul>
  *   <li><b>DP HUD</b>：对应 1.12.2 {@code GUI_CONF} 的四个字段
  *       （{@code RENDER_DP} / {@code GUI_Y} / {@code MAX_RENDER_HUD_DISTANCE} / {@code RENDER_HUD_SIZE}）；</li>
- *   <li><b>规则</b>：严格壳（{@code STRICT_SHELL}）与环境伤害过滤（{@code PLAYER_DP_FILTER_ENVIRONMENTAL}）；</li>
+ *   <li><b>规则</b>：严格壳（{@code STRICT_SHELL}）、环境伤害过滤
+ *       （{@code PLAYER_DP_FILTER_ENVIRONMENTAL}）与玩家禁疗（{@code BAN_HEAL}）；</li>
  *   <li><b>进度</b>：对应 {@code ALLOW_SPOILERS}（PvP 击杀时是否授予隐藏进度 {@code main/kula}）
  *       与三项进度奖励石英数（{@code CRYSTAL_PER_TASK / GOAL / CHALLENGE}）。</li>
  * </ul>
@@ -88,6 +90,13 @@ public final class HbrConfigScreen {
                 .setDefaultValue(DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL)
                 .setTooltip(Text.translatable("text.hbr_mc.config.env_filter.tooltip"))
                 .setSaveConsumer(HbrCommonConfig::setPlayerDpFilterEnvironmental)
+                .build());
+        rules.addEntry(entries
+                .startBooleanToggle(Text.translatable("text.hbr_mc.config.ban_heal"),
+                        HbrCommonConfig.banHeal())
+                .setDefaultValue(BanHeal.DEFAULT_BAN_HEAL)
+                .setTooltip(Text.translatable("text.hbr_mc.config.ban_heal.tooltip"))
+                .setSaveConsumer(HbrCommonConfig::setBanHeal)
                 .build());
 
         // ------------------------------------------------------------ 进度 --

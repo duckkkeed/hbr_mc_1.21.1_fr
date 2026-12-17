@@ -1,5 +1,6 @@
 package com.hbr_mc.block;
 
+import com.hbr_mc.event.BanHeal;
 import com.hbr_mc.item.seraph.SeraphUtil;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -19,7 +20,8 @@ import net.minecraft.world.World;
  * <p>右键（服务端）依次做四件事：
  * <ol>
  *   <li>在方块位置播放"玩家升级"音效（{@code ENTITY_PLAYER_LEVELUP}，{@code BLOCKS} 频道）；</li>
- *   <li>给玩家回 {@code healAmount} 点血；</li>
+ *   <li>给玩家回 {@code healAmount} 点血（{@code BAN_HEAL} 开启时通过 {@link BanHeal#withHealingAllowed}
+ *       临时放行，见 {@code docs/ban-heal.md}）；</li>
  *   <li>若主手/副手拿着炽天使：满修 + 清空技能使用次数（{@code recoverSeraphSkill}），
  *       并给该物品 200 tick 冷却；</li>
  *   <li>一次性版本用完后方块消失。</li>
@@ -32,9 +34,10 @@ import net.minecraft.world.World;
  *   <li>{@code heal_stash_perma}：不可破坏、回 99 点、可反复使用。</li>
  * </ul>
  *
- * <p><b>与 1.12.2 的差异</b>：原版 {@code DesignBanHeal} 有个 {@code BAN_HEAL} 总开关（默认开启），
- * 会取消玩家的一切治疗，补给箱靠临时放行来绕过；本工程暂未移植该开关，
- * 所以补给箱目前只是"额外治疗"，并没有"禁止其它治疗"的效果。
+ * <p><b>BAN_HEAL</b>：1.12.2 {@code DesignBanHeal} 的禁疗开关已移植到本工程（默认开启，见
+ * {@link BanHeal}）：它会取消玩家经 {@code LivingEntity#heal} 的治疗（自然恢复、饱和恢复、
+ * 再生 / 瞬间治疗等），补给箱是当前唯一被放行的玩家回血方式。与原版"把放行窗口包住音效和回血"
+ * 相比，这里只包住 {@code player.heal} 这一次调用，窗口更窄，但玩家看到的效果一致。
  */
 public class HealStashBlock extends Block {
 
@@ -57,7 +60,8 @@ public class HealStashBlock extends Block {
         }
 
         world.playSound(null, pos, SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.BLOCKS, 1.0F, 1.0F);
-        player.heal(this.healAmount);
+        // BAN_HEAL 默认开启：原版 BlockHealStash 也是临时把 HEAL_ALLOWED 设为 true 再调用 heal。
+        BanHeal.withHealingAllowed(() -> player.heal(this.healAmount));
 
         ItemStack stack = SeraphUtil.getFirstSeraphInHand(player);
         if (!stack.isEmpty()) {
