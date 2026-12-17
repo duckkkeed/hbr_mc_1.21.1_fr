@@ -15,7 +15,7 @@
 
 | 项 | 1.12.2 |
 |---|---|
-| 结构文件 | `assets/hbr_mc/structures/clock_tower.nbt`（7×32×7，含 1 个 `heal_stash_perma`、若干 `cancer_carpet`、钟/物品展示框等） |
+| 结构文件 | `assets/hbr_mc/structures/clock_tower.nbt`（7×32×7，含 1 个 `heal_stash_perma`、64 张 `cancer_carpet`、红石灯 / 拉杆 / 铁门 / 梯子 / 栅栏 / 原木等） |
 | 触发 | 每个区块独立判定：`random.nextFloat() < CLOCK_TOWER_CHANCE (0.005)`，即 **0.5% / 区块** |
 | 维度 | 仅主世界 |
 | 位置 | 区块角 `(chunkX<<4, y, chunkZ<<4)` 再偏移 `(+7, -10, +7)`，即**区块中心附近、地面往下 10 格** |
@@ -36,7 +36,7 @@
 | `data/hbr_mc/tags/worldgen/structure/clock_tower.json` | 仅用于 `/locate structure` 与自检定位 |
 
 - 概率：`random_spread` 每 14×14 区块选一个起始区块 → 单区块命中率 `1/14² ≈ 0.51%`，与 1.12.2 的 0.5% 基本一致；
-- y：`start_height = -10` 叠加到 `WORLD_SURFACE_WG` 的表面高度上，即"地表往下 10 格"，与原版 `yOffset(-10)` 对齐；
+- y：`start_height = -10` 叠加到 `WORLD_SURFACE_WG` 的表面高度上，即结构起点（底部）在"地表往下 10 格"，与原版 `yOffset(-10)` 对齐；结构高 32 格，塔身大部分会露出地面；
 - 结构内容不需要改：调色板里的 `hbr_mc:heal_stash_perma` / `hbr_mc:cancer_carpet` 与 1.21.1 注册名相同，
   其余 1.12.2 方块名（`minecraft:grass`、`brick_block`、`lit_redstone_lamp` 等）由 DataFixer 展平。
 
@@ -65,5 +65,5 @@
 | x/z 偏移 | 区块角再 `+7`（近似区块中心） | jigsaw 起点固定在区块角，**整体偏 7 格**；7×7 的塔观感影响很小 |
 | 高度基准 | 向下找**生物群系 topBlock**（会跳过树叶/雪层） | `WORLD_SURFACE_WG`（含树叶/水面），森林里会整体偏高、海洋里会落在水面 |
 | 出生点排除区 | 4 区块内不生成 | 未模拟（原版 jigsaw 没有"按出生点排除"的字段） |
-| 结构内实体 | 4 个物品展示框 + 里面的钟 | 旧版实体 NBT 经数据修复后可能丢失物品（展示框仍在），属于外观差异 |
+| 结构内实体 | 无（当前结构 NBT 的 `entities` 为空，调色板中也没有钟 / 物品展示框） | 以当前 NBT 为准，不额外生成实体 |
 | 一次性 `heal_stash` | 无配方、无结构、无掉落（创造限定） | 保持一致（创造限定） |

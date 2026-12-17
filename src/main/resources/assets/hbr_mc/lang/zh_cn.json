@@ -104,7 +104,7 @@
   "item.hbr_mc.boost_1_c.desc": "与炽天使合成以执行第9次开始的强化。",
   "item.hbr_mc.xp_item_1.desc": "与炽天使合成，可提升少量经验值的道具。",
   "item.hbr_mc.xp_item_2.desc": "与炽天使合成，可提升不少经验值的道具。",
-  "item.hbr_mc.shard_ss.desc": "与A级炽天使合成，可以保留数据升阶为SS炽天使。（但A级的技能不会保留）",
+  "item.hbr_mc.shard_ss.desc": "与A级炽天使合成，可以保留成长数据（含技能等级）升阶为SS炽天使。",
   "item.hbr_mc.crystal_lottery.desc": "合成为抽卡券",
   "item.hbr_mc.cancer_shell.desc": "星癌体的外壳。用于合成星癌体装备。用5个与炽天使合成，可以执行前8次的强化。",
 

@@ -104,7 +104,7 @@
   "item.hbr_mc.boost_1_c.desc": "Craft with a Seraph to boost it. Only works from the 9th boost onward.",
   "item.hbr_mc.xp_item_1.desc": "Craft with a Seraph to give it a little XP.",
   "item.hbr_mc.xp_item_2.desc": "Craft with a Seraph to give it a good amount of XP.",
-  "item.hbr_mc.shard_ss.desc": "Shard + A-rank Seraph = SS, stats preserved.",
+  "item.hbr_mc.shard_ss.desc": "Shard + A-rank Seraph = SS; progression, including skill levels, is preserved.",
   "item.hbr_mc.crystal_lottery.desc": "Combine 3x2 to get a lottery ticket.",
   "item.hbr_mc.cancer_shell.desc": "Shell of Cancer. Can be crafted into armor. Craft 5x with Seraph to boost it for the first 8 times.",
 
