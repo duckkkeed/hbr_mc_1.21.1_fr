@@ -1,6 +1,7 @@
 package com.hbr_mc.debug;
 
 import com.hbr_mc.HBR_MC;
+import com.hbr_mc.advancement.AdvancementConfig;
 import com.mojang.authlib.GameProfile;
 import com.hbr_mc.attribute.ModAttributes;
 import com.hbr_mc.block.ModBlocks;
@@ -352,16 +353,23 @@ public final class SeraphSelfTest {
     }
 
     /**
-     * 通用配置：ALLOW_SPOILERS / STRICT_SHELL / PLAYER_DP_FILTER_ENVIRONMENTAL。
+     * 通用配置：ALLOW_SPOILERS / STRICT_SHELL / PLAYER_DP_FILTER_ENVIRONMENTAL 与三项进度奖励石英数。
      * 验证默认常量、命令修改、文件往返（最后恢复原值）。
      */
     private static void checkCommonConfig(MinecraftServer server) {
         boolean spoilers = HbrCommonConfig.allowSpoilers();
         boolean strict = HbrCommonConfig.strictShell();
         boolean filter = HbrCommonConfig.playerDpFilterEnvironmental();
+        int task = HbrCommonConfig.crystalPerTask();
+        int goal = HbrCommonConfig.crystalPerGoal();
+        int challenge = HbrCommonConfig.crystalPerChallenge();
         try {
             check("DpConfig 默认值保持：严格壳 = true", DpConfig.STRICT_SHELL);
             check("DpConfig 默认值保持：环境伤害过滤 = false", !DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL);
+            check("AdvancementConfig 默认值保持：0 / 0 / 6",
+                    AdvancementConfig.CRYSTAL_PER_TASK == 0
+                            && AdvancementConfig.CRYSTAL_PER_GOAL == 0
+                            && AdvancementConfig.CRYSTAL_PER_CHALLENGE == 6);
 
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc spoilers true");
             server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc strict_shell false");
@@ -371,15 +379,29 @@ public final class SeraphSelfTest {
                             && !HbrCommonConfig.strictShell()
                             && HbrCommonConfig.playerDpFilterEnvironmental());
 
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc rewards task 2");
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc rewards goal 3");
+            server.getCommandManager().executeWithPrefix(server.getCommandSource(), "hbr_mc rewards challenge 4");
+            check("进度奖励命令生效（2 / 3 / 4）",
+                    HbrCommonConfig.crystalPerTask() == 2
+                            && HbrCommonConfig.crystalPerGoal() == 3
+                            && HbrCommonConfig.crystalPerChallenge() == 4);
+
             HbrCommonConfig.load();
-            check("三项都能从 common.json 重新加载",
+            check("三项规则 + 三项奖励都能从 common.json 重新加载",
                     HbrCommonConfig.allowSpoilers()
                             && !HbrCommonConfig.strictShell()
-                            && HbrCommonConfig.playerDpFilterEnvironmental());
+                            && HbrCommonConfig.playerDpFilterEnvironmental()
+                            && HbrCommonConfig.crystalPerTask() == 2
+                            && HbrCommonConfig.crystalPerGoal() == 3
+                            && HbrCommonConfig.crystalPerChallenge() == 4);
         } finally {
             HbrCommonConfig.setAllowSpoilers(spoilers);
             HbrCommonConfig.setStrictShell(strict);
             HbrCommonConfig.setPlayerDpFilterEnvironmental(filter);
+            HbrCommonConfig.setCrystalPerTask(task);
+            HbrCommonConfig.setCrystalPerGoal(goal);
+            HbrCommonConfig.setCrystalPerChallenge(challenge);
             HbrCommonConfig.save();
         }
     }

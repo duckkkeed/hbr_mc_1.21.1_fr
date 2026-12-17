@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hbr_mc.HBR_MC;
+import com.hbr_mc.advancement.AdvancementConfig;
 import com.hbr_mc.combat.DpConfig;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -19,12 +20,13 @@ import java.nio.file.Path;
  * <p>目前包含：
  * <ul>
  *   <li>{@code ALLOW_SPOILERS}：进度系统的剧透开关；</li>
+ *   <li>{@code CRYSTAL_PER_TASK / GOAL / CHALLENGE}：进度奖励的免费石英数量；</li>
  *   <li>{@code STRICT_SHELL}：星癌体壳是否严格免疫（原版默认 {@code true}）；</li>
  *   <li>{@code PLAYER_DP_FILTER_ENVIRONMENTAL}：玩家 DP 是否过滤环境伤害（原版默认 {@code false}）。</li>
  * </ul>
  *
  * <p>文件：{@code config/hbr_mc/common.json}，由 {@link #load()} 在模组初始化时读取；
- * 默认值取自 {@link DpConfig} 里的同名常量，所以没有配置文件时行为与之前一致。
+ * 默认值取自 {@link AdvancementConfig} / {@link DpConfig} 里的同名常量，所以没有配置文件时行为与原版一致。
  *
  * <p>客户端可以在 Cloth Config 的“HBR_MC 设置”里改这几项；
  * 单人游戏里客户端和服务端共享同一份文件，改完立即生效。
@@ -32,11 +34,17 @@ import java.nio.file.Path;
  */
 public final class HbrCommonConfig {
 
+    /** 进度奖励的免费石英上限（防止手改 JSON 写出离谱数值）。 */
+    public static final int MAX_CRYSTAL_REWARD = 999;
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("hbr_mc").resolve("common.json");
 
     private static boolean allowSpoilers = false;
+    private static int crystalPerTask = AdvancementConfig.CRYSTAL_PER_TASK;
+    private static int crystalPerGoal = AdvancementConfig.CRYSTAL_PER_GOAL;
+    private static int crystalPerChallenge = AdvancementConfig.CRYSTAL_PER_CHALLENGE;
     private static boolean strictShell = DpConfig.STRICT_SHELL;
     private static boolean playerDpFilterEnvironmental = DpConfig.PLAYER_DP_FILTER_ENVIRONMENTAL;
 
@@ -50,6 +58,33 @@ public final class HbrCommonConfig {
 
     public static void setAllowSpoilers(boolean value) {
         allowSpoilers = value;
+    }
+
+    /** 普通进度（frame=task）奖励的免费石英数量；默认 0。 */
+    public static int crystalPerTask() {
+        return crystalPerTask;
+    }
+
+    public static void setCrystalPerTask(int value) {
+        crystalPerTask = clampReward(value);
+    }
+
+    /** 目标进度（frame=goal）奖励的免费石英数量；默认 0。 */
+    public static int crystalPerGoal() {
+        return crystalPerGoal;
+    }
+
+    public static void setCrystalPerGoal(int value) {
+        crystalPerGoal = clampReward(value);
+    }
+
+    /** 挑战进度（frame=challenge）奖励的免费石英数量；默认 6。 */
+    public static int crystalPerChallenge() {
+        return crystalPerChallenge;
+    }
+
+    public static void setCrystalPerChallenge(int value) {
+        crystalPerChallenge = clampReward(value);
     }
 
     /** 星癌体的壳是否严格免疫（非破壳伤害完全挡掉）；默认 {@code true}。 */
@@ -79,6 +114,15 @@ public final class HbrCommonConfig {
             if (json.has("allowSpoilers")) {
                 allowSpoilers = json.get("allowSpoilers").getAsBoolean();
             }
+            if (json.has("crystalPerTask")) {
+                crystalPerTask = clampReward(json.get("crystalPerTask").getAsInt());
+            }
+            if (json.has("crystalPerGoal")) {
+                crystalPerGoal = clampReward(json.get("crystalPerGoal").getAsInt());
+            }
+            if (json.has("crystalPerChallenge")) {
+                crystalPerChallenge = clampReward(json.get("crystalPerChallenge").getAsInt());
+            }
             if (json.has("strictShell")) {
                 strictShell = json.get("strictShell").getAsBoolean();
             }
@@ -93,6 +137,9 @@ public final class HbrCommonConfig {
     public static void save() {
         JsonObject json = new JsonObject();
         json.addProperty("allowSpoilers", allowSpoilers);
+        json.addProperty("crystalPerTask", crystalPerTask);
+        json.addProperty("crystalPerGoal", crystalPerGoal);
+        json.addProperty("crystalPerChallenge", crystalPerChallenge);
         json.addProperty("strictShell", strictShell);
         json.addProperty("playerDpFilterEnvironmental", playerDpFilterEnvironmental);
         try {
@@ -103,5 +150,9 @@ public final class HbrCommonConfig {
         } catch (Exception e) {
             HBR_MC.LOGGER.warn("[配置] 写入通用配置失败：{}", FILE, e);
         }
+    }
+
+    private static int clampReward(int value) {
+        return Math.max(0, Math.min(MAX_CRYSTAL_REWARD, value));
     }
 }

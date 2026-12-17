@@ -1,5 +1,6 @@
 package com.hbr_mc.advancement;
 
+import com.hbr_mc.config.HbrCommonConfig;
 import com.hbr_mc.item.ModItems;
 import net.minecraft.advancement.AdvancementDisplay;
 import net.minecraft.advancement.AdvancementEntry;
@@ -27,9 +28,9 @@ public final class AdvancementRewards {
         }
 
         int count = switch (display.getFrame()) {
-            case TASK -> AdvancementConfig.CRYSTAL_PER_TASK;
-            case GOAL -> AdvancementConfig.CRYSTAL_PER_GOAL;
-            case CHALLENGE -> AdvancementConfig.CRYSTAL_PER_CHALLENGE;
+            case TASK -> HbrCommonConfig.crystalPerTask();
+            case GOAL -> HbrCommonConfig.crystalPerGoal();
+            case CHALLENGE -> HbrCommonConfig.crystalPerChallenge();
         };
         if (count <= 0) {
             return;

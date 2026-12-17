@@ -189,6 +189,10 @@
   "text.hbr_mc.config.env_filter.tooltip": "开启后摔落/虚空/窒息等环境伤害不再被炽天使 DP 吸收。默认关闭（原版行为）。",
   "text.hbr_mc.config.allow_spoilers": "允许剧透进度",
   "text.hbr_mc.config.allow_spoilers.tooltip": "开启后，用炽天使击杀玩家会授予隐藏进度「藏。」（对应原版 ALLOW_SPOILERS）。",
+  "text.hbr_mc.config.crystal_task": "石英奖励：普通进度（task）",
+  "text.hbr_mc.config.crystal_goal": "石英奖励：目标进度（goal）",
+  "text.hbr_mc.config.crystal_challenge": "石英奖励：挑战进度（challenge）",
+  "text.hbr_mc.config.crystal_rewards.tooltip": "完成该类进度时发放的免费石英（crystal_lottery）数量。原版默认：0 / 0 / 6。",
   "text.hbr_mc.dp.render_bars": "显示头顶 DP 条",
   "text.hbr_mc.dp.render_bars.tooltip": "在生物头顶绘制 DP 条（对应原版 RENDER_DP）。",
   "text.hbr_mc.dp.height_offset": "高度偏移（格）",
@@ -204,5 +208,8 @@
   "command.hbr_mc.strict_shell.query": "严格壳：%s",
   "command.hbr_mc.strict_shell.set": "严格壳已设为 %s",
   "command.hbr_mc.env_filter.query": "玩家 DP 环境伤害过滤：%s",
-  "command.hbr_mc.env_filter.set": "玩家 DP 环境伤害过滤已设为 %s"
+  "command.hbr_mc.env_filter.set": "玩家 DP 环境伤害过滤已设为 %s",
+  "command.hbr_mc.rewards.query": "进度石英奖励：普通 %s，目标 %s，挑战 %s",
+  "command.hbr_mc.rewards.one": "进度石英奖励（%s）：%s",
+  "command.hbr_mc.rewards.set": "进度石英奖励（%s）已设为 %s"
 }
