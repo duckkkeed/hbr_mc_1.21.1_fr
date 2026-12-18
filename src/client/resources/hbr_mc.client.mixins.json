@@ -4,7 +4,6 @@
 	"compatibilityLevel": "JAVA_21",
 	"plugin": "com.hbr_mc.client.mixin.HbrMixinPlugin",
 	"client": [
-		"ExampleClientMixin",
 		"DrawContextItemTooltipMixin",
 		"HandledScreenTooltipContextMixin",
 		"TooltipBackgroundMixin"

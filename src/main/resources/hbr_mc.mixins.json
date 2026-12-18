@@ -5,8 +5,7 @@
 	"mixins": [
 		"AttributeContainerMixin",
 		"LivingEntityHealMixin",
-		"PlayerAdvancementTrackerMixin",
-		"ExampleMixin"
+		"PlayerAdvancementTrackerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
