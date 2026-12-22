@@ -1,8 +1,11 @@
 package com.hbr_mc.client.tooltip;
 
+import com.hbr_mc.config.HbrCommonConfig;
+import com.hbr_mc.item.ISpoiler;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 /**
  * 通用「物品说明行」，对应 1.12.2 的 {@code client/DescForNormal}。
@@ -32,6 +35,21 @@ public final class ItemDescTooltips {
                 lines.add(1, desc);
             } else {
                 lines.add(desc);
+            }
+        });
+    }
+
+    /**
+     * 剧透物品提示框混淆，对应 1.12.2 的 {@code DescForNormal#onSpoilerHandle}（LOWEST 优先级）。
+     * 须在 {@link #register()} 之后调用，确保说明行也会被一并混淆。
+     */
+    public static void registerSpoilerFilter() {
+        ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            if (HbrCommonConfig.allowSpoilers() || !(stack.getItem() instanceof ISpoiler)) {
+                return;
+            }
+            for (int i = 0; i < lines.size(); i++) {
+                lines.set(i, Text.literal("AAAA").formatted(Formatting.OBFUSCATED));
             }
         });
     }

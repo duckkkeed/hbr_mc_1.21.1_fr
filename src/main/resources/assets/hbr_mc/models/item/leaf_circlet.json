@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "hbr_mc:item/leaf_circlet"
+  }
+}

@@ -48,6 +48,7 @@ public class HBR_MC implements ModInitializer {
 		com.hbr_mc.command.CommandHbrConfig.register();
 
 		com.hbr_mc.event.SeraphDamageAbsorb.register();
+		com.hbr_mc.event.LeafCircletEvents.register();
 		com.hbr_mc.advancement.AdvancementEvents.register();
 
 		com.hbr_mc.event.SeraphAttackRework.register();

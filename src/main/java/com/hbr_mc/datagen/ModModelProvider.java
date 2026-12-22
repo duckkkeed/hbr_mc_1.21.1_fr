@@ -18,6 +18,7 @@ public class ModModelProvider extends FabricModelProvider {
     public void generateBlockStateModels(BlockStateModelGenerator blockStateModelGenerator) {
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.CRYSTAL_ORE);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.DEEPSLATE_CRYSTAL_ORE);
+        blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.ENERGY_ORE);
         blockStateModelGenerator.registerSingleton(ModBlocks.CANCER_CARPET, TexturedModel.CARPET);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.RANDOM_DROP_BASIC);
         blockStateModelGenerator.registerSimpleCubeAll(ModBlocks.HEAL_STASH);
@@ -53,6 +54,7 @@ public class ModModelProvider extends FabricModelProvider {
         itemModelGenerator.register(ModItems.SHARD_SS, Models.GENERATED);
         itemModelGenerator.register(ModItems.XP_ITEM_1, Models.GENERATED);
         itemModelGenerator.register(ModItems.XP_ITEM_2, Models.GENERATED);
+        itemModelGenerator.register(ModItems.LEAF_CIRCLET, Models.HANDHELD);
 
         // 星癌体套装（1.12.2 的 ItemArmorCancer）
         itemModelGenerator.register(ModItems.CANCER_HELMET, Models.GENERATED);

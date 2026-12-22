@@ -310,8 +310,8 @@ DP 是本模组的核心防御机制，玩家与星癌体共用头顶 DP 条的�
 - 打开方式：默认按键 **`K`**，或客户端命令 `/hbrconfig`（旧名 `/dpconfig` 仍可用）。
 - 界面分为三个分类：
   - **DP HUD**：显示头顶 DP 条、高度偏移、最大显示距离、条宽；
-  - **规则**：严格壳、玩家 DP 过滤环境伤害、禁止玩家回血（BAN_HEAL）；
-  - **进度**：允许剧透进度、普通 / 目标 / 挑战进度的免费石英奖励数量。
+  - **规则**：严格壳、玩家 DP 过滤环境伤害、禁止玩家回血（BAN_HEAL）、允许剧透内容；
+  - **进度**：普通 / 目标 / 挑战进度的免费石英奖励数量。
 - “保存并退出”会同时写入 `config/hbr_mc/common.json` 与 `config/hbr_mc/dp-client.json`。
 
 ### 配置文件
@@ -320,7 +320,7 @@ DP 是本模组的核心防御机制，玩家与星癌体共用头顶 DP 条的�
 
 | 键 | 默认值 | 说明 |
 |---|---|---|
-| `allowSpoilers` | `false` | 是否允许授予隐藏进度「藏！」（`kula`） |
+| `allowSpoilers` | `false` | 是否允许剧透内容（授予隐藏进度「藏！」`kula`、普通史莱姆死亡 10% 掉落花环、花环等剧透物品提示框去混淆） |
 | `crystalPerTask` | `0` | 普通进度完成时发放的免费石英数量 |
 | `crystalPerGoal` | `0` | 目标进度完成时发放的免费石英数量 |
 | `crystalPerChallenge` | `6` | 挑战进度完成时发放的免费石英数量 |
@@ -345,7 +345,7 @@ DP 是本模组的核心防御机制，玩家与星癌体共用头顶 DP 条的�
 |---|---|---|
 | `/hbrconfig`、`/dpconfig` | 任意玩家（客户端） | 打开 HBR_MC 设置界面 |
 | `/seraphtp`（别名 `/srtp`、`/toggletp`） | 任意玩家 | 切换自己的炽天使传送开关 |
-| `/hbr_mc spoilers [true/false]` | OP 2 | 查询 / 设置是否允许剧透进度 |
+| `/hbr_mc spoilers [true/false]` | OP 2 | 查询 / 设置是否允许剧透内容 |
 | `/hbr_mc strict_shell [true/false]` | OP 2 | 查询 / 设置星癌体严格壳 |
 | `/hbr_mc env_filter [true/false]` | OP 2 | 查询 / 设置玩家 DP 是否过滤环境伤害 |
 | `/hbr_mc ban_heal [true/false]` | OP 2 | 查询 / 设置玩家禁疗 |

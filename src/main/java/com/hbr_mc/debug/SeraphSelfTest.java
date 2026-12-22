@@ -11,10 +11,14 @@ import com.hbr_mc.combat.DpConfig;
 import com.hbr_mc.config.HbrCommonConfig;
 import com.hbr_mc.combat.DpService;
 import com.hbr_mc.entity.EntityCancer;
+import com.hbr_mc.entity.EntityNabiSlime;
 import com.hbr_mc.entity.EntitySmallHopper;
 import com.hbr_mc.entity.ModEntities;
 import com.hbr_mc.entity.projectile.EntityHBRProjectile;
 import com.hbr_mc.event.BanHeal;
+import com.hbr_mc.event.LeafCircletEvents;
+import com.hbr_mc.item.AccurateSpawnerItem;
+import com.hbr_mc.item.ISpoiler;
 import com.hbr_mc.item.LotteryItem;
 import com.hbr_mc.item.ModItems;
 import com.hbr_mc.item.seraph.EnumBoostType;
@@ -40,24 +44,33 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.SpawnLocationTypes;
 import net.minecraft.entity.SpawnRestriction;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.ItemCooldownManager;
+import net.minecraft.item.Equipment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.loot.LootTable;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerItemCooldownManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.structure.StructurePlacementData;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
@@ -145,6 +158,9 @@ public final class SeraphSelfTest {
             checkBanHeal(server);
             checkHealStash(server);
             checkClockTower(server);
+            checkLeafCirclet(server);
+            checkAccurateSpawner(server);
+            checkEnergyOre(server);
         } catch (Throwable t) {
             FAILURES.add("自检过程抛异常: " + t);
             HBR_MC.LOGGER.error("[自测] 自检过程抛异常", t);
@@ -1024,6 +1040,144 @@ public final class SeraphSelfTest {
         BlockPos located = world.locateStructure(tag, world.getSpawnPos(), 100, false);
         HBR_MC.LOGGER.info("[自测] 时钟塔定位结果：{}", located);
         check("时钟塔能通过 locateStructure 在主世界找到", located != null);
+    }
+
+    /** 花环（leaf_circlet）与纳比史莱姆（nabi）：装备槽、幸运加成、剧透接口、死亡生成及静音/不消失。 */
+    private static void checkLeafCirclet(MinecraftServer server) {
+        Item item = ModItems.LEAF_CIRCLET;
+        check("花环实现 Equipment（HEAD）与 ISpoiler",
+                item instanceof Equipment eq && eq.getSlotType() == EquipmentSlot.HEAD && item instanceof ISpoiler);
+
+        ItemStack stack = new ItemStack(item);
+        AttributeModifiersComponent mods = stack.get(DataComponentTypes.ATTRIBUTE_MODIFIERS);
+        boolean hasHeadLuck = mods != null && mods.modifiers().stream().anyMatch(entry ->
+                entry.attribute().equals(EntityAttributes.GENERIC_LUCK)
+                        && entry.slot().matches(EquipmentSlot.HEAD)
+                        && entry.modifier().value() == 1.0D);
+        boolean hasOffhandLuck = mods != null && mods.modifiers().stream().anyMatch(entry ->
+                entry.attribute().equals(EntityAttributes.GENERIC_LUCK)
+                        && entry.slot().matches(EquipmentSlot.OFFHAND)
+                        && entry.modifier().value() == 1.0D);
+        check("花环头部与副手槽位均提供 +1 幸运", hasHeadLuck && hasOffhandLuck);
+
+        ServerWorld world = server.getOverworld();
+        Vec3d pos = testPos(server, 18.0D);
+        ServerPlayerEntity fake = addFakePlayer(server, world, pos);
+        try {
+            ItemStack custom = new ItemStack(item, 2);
+            custom.set(DataComponentTypes.CUSTOM_NAME, Text.literal("TestCirclet"));
+            fake.setStackInHand(Hand.OFF_HAND, custom);
+            EntityNabiSlime slime = LeafCircletEvents.trySpawnNabiOnDeath(fake);
+            check("副手佩戴花环触发生成 EntityNabiSlime", slime != null);
+            check("触发后只消耗 1 个花环（剩余 " + fake.getOffHandStack().getCount() + "）",
+                    fake.getOffHandStack().isOf(item) && fake.getOffHandStack().getCount() == 1);
+            if (slime != null) {
+                check("EntityNabiSlime 继承自定义名称且不会自然消失",
+                        slime.hasCustomName()
+                                && "TestCirclet".equals(slime.getCustomName().getString())
+                                && !slime.canImmediatelyDespawn(10000.0D));
+                // 验证屏蔽音效不会因 null 抛异常
+                slime.playSound(SoundEvents.ENTITY_SLIME_JUMP_SMALL, 1.0F, 1.0F);
+                slime.playSound(SoundEvents.ENTITY_SLIME_SQUISH_SMALL, 1.0F, 1.0F);
+                slime.discard();
+            }
+
+            // 头部兜底触发
+            fake.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
+            fake.equipStack(EquipmentSlot.HEAD, new ItemStack(item));
+            EntityNabiSlime headSlime = LeafCircletEvents.trySpawnNabiOnDeath(fake);
+            check("头部佩戴花环也可触发生成 EntityNabiSlime", headSlime != null && fake.getEquippedStack(EquipmentSlot.HEAD).isEmpty());
+            if (headSlime != null) {
+                headSlime.discard();
+            }
+
+            // 确认纳比史莱姆不会被史莱姆掉落判定视为普通史莱姆（只做类型校验）
+            EntityNabiSlime probe = ModEntities.NABI.create(world);
+            check("EntityNabiSlime 属于 SlimeEntity 子类（独立类型）",
+                    probe instanceof SlimeEntity && probe instanceof EntityNabiSlime);
+            if (probe != null) {
+                probe.discard();
+            }
+        } finally {
+            world.getPlayers().remove(fake);
+        }
+    }
+
+    /** 准确刷怪蛋（accurate_spawner）：不覆盖原版刷怪蛋、45 个变体、指定六维生成、刷怪笼改写。 */
+    private static void checkAccurateSpawner(MinecraftServer server) {
+        check("accurate_spawner 未继承 SpawnEggItem（不污染 SPAWN_EGGS）",
+                !(ModItems.ACCURATE_SPAWNER instanceof SpawnEggItem)
+                        && SpawnEggItem.forEntity(ModEntities.C_SLASHER) == ModItems.C_SLASHER_SPAWN_EGG);
+
+        List<ItemStack> variants = AccurateSpawnerItem.creativeVariants();
+        check("accurate_spawner 创造栏变体 = 45（实际 " + variants.size() + "）", variants.size() == 45);
+
+        ServerWorld world = server.getOverworld();
+        BlockPos base = BlockPos.ofFloored(testPos(server, 24.0D));
+        BlockPos spawnerPos = base.up(2);
+        BlockState oldBase = world.getBlockState(base);
+        BlockState oldSpawner = world.getBlockState(spawnerPos);
+        ServerPlayerEntity fake = addFakePlayer(server, world, Vec3d.ofCenter(base.up()));
+        try {
+            world.setBlockState(base, Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+            ItemStack egg = AccurateSpawnerItem.createStack(ModEntities.C_SLASHER, 250);
+            check("accurate_spawner 读写组件正确",
+                    AccurateSpawnerItem.getEntityType(egg) == ModEntities.C_SLASHER
+                            && AccurateSpawnerItem.getAttr(egg) == 250);
+
+            fake.setStackInHand(Hand.MAIN_HAND, egg);
+            BlockHitResult hitGround = new BlockHitResult(Vec3d.ofCenter(base).add(0.0, 0.5, 0.0), Direction.UP, base, false);
+            Box searchBox = Box.of(Vec3d.ofCenter(base.up()), 4.0, 4.0, 4.0);
+            for (EntityCancer existing : world.getEntitiesByClass(EntityCancer.class, searchBox, e -> true)) {
+                existing.discard();
+            }
+
+            ActionResult spawnResult = egg.useOnBlock(new ItemUsageContext(fake, Hand.MAIN_HAND, hitGround));
+            List<EntityCancer> spawned = world.getEntitiesByClass(EntityCancer.class, searchBox,
+                    e -> e.getType() == ModEntities.C_SLASHER);
+            check("accurate_spawner 成功生成 Slasher（result=" + spawnResult + ", count=" + spawned.size() + "）",
+                    spawnResult.isAccepted() && spawned.size() == 1);
+            if (!spawned.isEmpty()) {
+                EntityCancer cancer = spawned.getFirst();
+                boolean sixOk = true;
+                for (RegistryEntry<EntityAttribute> attr : ModAttributes.SIX) {
+                    var inst = cancer.getAttributeInstance(attr);
+                    sixOk &= inst != null && Math.abs(inst.getBaseValue() - 250.0D) < 1.0E-4D;
+                }
+                check("accurate_spawner 生成实体六维基值均为 250", sixOk);
+                for (EntityCancer c : spawned) {
+                    c.discard();
+                }
+            }
+
+            // 刷怪笼改写测试
+            world.setBlockState(spawnerPos, Blocks.SPAWNER.getDefaultState(), Block.NOTIFY_LISTENERS);
+            ItemStack egg2 = AccurateSpawnerItem.createStack(ModEntities.C_DOLL, 150);
+            fake.setStackInHand(Hand.MAIN_HAND, egg2);
+            BlockHitResult hitSpawner = new BlockHitResult(Vec3d.ofCenter(spawnerPos), Direction.UP, spawnerPos, false);
+            ActionResult spawnerResult = egg2.useOnBlock(new ItemUsageContext(fake, Hand.MAIN_HAND, hitSpawner));
+            check("accurate_spawner 可改写刷怪笼（result=" + spawnerResult + "）", spawnerResult.isAccepted());
+        } finally {
+            world.setBlockState(spawnerPos, oldSpawner, Block.NOTIFY_LISTENERS);
+            world.setBlockState(base, oldBase, Block.NOTIFY_LISTENERS);
+            world.getPlayers().remove(fake);
+        }
+    }
+
+    /** 体力矿石（energy_ore）：方块与物品注册、硬度/抗性、铁镐标签、掉落表。 */
+    private static void checkEnergyOre(MinecraftServer server) {
+        ServerWorld world = server.getOverworld();
+        BlockState state = ModBlocks.ENERGY_ORE.getDefaultState();
+        check("energy_ore 已注册方块物品", ModBlocks.ENERGY_ORE.asItem() != Items.AIR);
+        check("energy_ore 硬度=15 抗性=75",
+                state.getHardness(world, world.getSpawnPos()) == 15.0F
+                        && ModBlocks.ENERGY_ORE.getBlastResistance() == 75.0F);
+        check("energy_ore 工具标签：镐 + 铁镐等级（非钻石）",
+                state.isIn(BlockTags.PICKAXE_MINEABLE)
+                        && state.isIn(BlockTags.NEEDS_IRON_TOOL)
+                        && !state.isIn(BlockTags.NEEDS_DIAMOND_TOOL));
+        LootTable loot = server.getReloadableRegistries().getLootTable(ModBlocks.ENERGY_ORE.getLootTableKey());
+        check("energy_ore 战利品表已加载", loot != LootTable.EMPTY);
     }
 
     /** 造一个只用于自检的假玩家（不进实体列表，只进 playerEntities 供"最近玩家"等判定用）。 */

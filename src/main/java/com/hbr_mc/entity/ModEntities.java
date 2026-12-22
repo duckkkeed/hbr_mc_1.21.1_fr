@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
@@ -73,6 +74,15 @@ public final class ModEntities {
                     .maxTrackingRange(64)
                     .build("hbr_projectile"));
 
+    /** 纳比史莱姆（对应 1.12.2 {@code entities/EntityNabiSlime}，无刷怪蛋）。 */
+    public static final EntityType<EntityNabiSlime> NABI = register("nabi",
+            EntityType.Builder.create(EntityNabiSlime::new, SpawnGroup.MONSTER)
+                    .dimensions(0.52F, 0.52F)
+                    .eyeHeight(0.325F)
+                    .spawnBoxScale(4.0F)
+                    .maxTrackingRange(10)
+                    .build("nabi"));
+
     private ModEntities() {
     }
 
@@ -88,6 +98,7 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(C_SMALL_HOPPER, EntitySmallHopper.createSmallHopperAttributes());
         FabricDefaultAttributeRegistry.register(C_DOLL, EntityDoll.createDollAttributes());
         FabricDefaultAttributeRegistry.register(C_MARIONETTE, EntityMarionette.createMarionetteAttributes());
+        FabricDefaultAttributeRegistry.register(NABI, HostileEntity.createHostileAttributes());
         // 自然生成（落点规则 + 生物群系生成项），对应 1.12.2 的 RegisterSpawn
         CancerSpawns.register();
     }

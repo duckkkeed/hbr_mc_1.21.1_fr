@@ -318,9 +318,9 @@ HUD 与破碎贴图都读它，保证客户端与服务端看到同一个数。
 ## 7. HBR_MC 配置界面（Cloth Config）
 
 三个分类：**DP HUD**（对应 1.12.2 `ModConfig.GUI_CONF` 的四个字段）、**规则**
-（`STRICT_SHELL` / `PLAYER_DP_FILTER_ENVIRONMENTAL` / `BAN_HEAL`，默认值与原版一致；
+（`STRICT_SHELL` / `PLAYER_DP_FILTER_ENVIRONMENTAL` / `BAN_HEAL` / `ALLOW_SPOILERS`，默认值与原版一致；
 BAN_HEAL 详见 [ban-heal.md](ban-heal.md)）与 **进度**
-（`ALLOW_SPOILERS` 与三项奖励石英数，详见 [advancement-port.md](advancement-port.md) §4），
+（三项奖励石英数，详见 [advancement-port.md](advancement-port.md) §4），
 界面用 Cloth Config API（`15.0.140`）实现。
 
 **入口**
@@ -345,12 +345,12 @@ BAN_HEAL 详见 [ban-heal.md](ban-heal.md)）与 **进度**
 | 严格壳 | `strictShell` | `true` | 壳只允许炽天使持有者、本 mod 弹丸、虚空打破 |
 | 玩家 DP 过滤环境伤害 | `playerDpFilterEnvironmental` | `false` | 开启后摔落/虚空/窒息不再被 DP 吸收 |
 | 禁止玩家回血（BAN_HEAL） | `banHeal` | `true` | 取消玩家经 `LivingEntity#heal` 的回血（自然/饱和恢复、再生、瞬间治疗、金苹果等）；只有治疗补给箱被放行。详见 [ban-heal.md](ban-heal.md) |
+| 允许剧透内容 | `allowSpoilers` | `false` | 开启后：炽天使击杀玩家授予隐藏进度 `main/kula`、普通史莱姆死亡 10% 掉落花环、剧透物品提示框去混淆（对应原版 `ALLOW_SPOILERS`） |
 
 **条目**（进度分类）
 
 | 条目 | 字段 | 默认值 | 范围 | 对应原版 |
 |---|---|---|---|---|
-| 允许剧透进度 | `allowSpoilers` | `false` | 开关 | `ALLOW_SPOILERS` |
 | 石英奖励：普通进度（task） | `crystalPerTask` | `0` | 0 ~ 999 | `CRYSTAL_PER_TASK` |
 | 石英奖励：目标进度（goal） | `crystalPerGoal` | `0` | 0 ~ 999 | `CRYSTAL_PER_GOAL` |
 | 石英奖励：挑战进度（challenge） | `crystalPerChallenge` | `6` | 0 ~ 999 | `CRYSTAL_PER_CHALL` |

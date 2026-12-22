@@ -133,12 +133,13 @@ public class ModItems {
     public static final Item SHARD_SS = registerItem("shard_ss", new Item(new Item.Settings()));
     public static final Item XP_ITEM_1 = registerItem("xp_item_1", new XpBookItem(new Item.Settings(), 500));
     public static final Item XP_ITEM_2 = registerItem("xp_item_2", new XpBookItem(new Item.Settings(), 2000));
+    public static final Item LEAF_CIRCLET = registerItem("leaf_circlet", new LeafCircletItem(new Item.Settings()));
 
     public static final Item CANCER_SHELL = registerItem("cancer_shell", new Item(new Item.Settings()));
 
     // ------------------------------------------------------------ 刷怪蛋 --
-    // 1.12.2 没有刷怪蛋（只有测试用的 ItemSpawnTestCancer / accurate_spawner），
-    // 这里按 1.21.1 的规范补上：SpawnEggItem + 原生 template_spawn_egg 模型，
+    // 1.12.2 的准确刷怪蛋（accurate_spawner）见下方 ACCURATE_SPAWNER；
+    // 这里另按 1.21.1 的规范提供 5 个原生 SpawnEggItem（template_spawn_egg 模型），
     // 颜色（主色/斑点色）由 SpawnEggItem 提供，客户端 ItemColors 会自动对
     // 所有 SpawnEggItem 注册 tint（见 MinecraftClient 里对 SpawnEggItem.getAll() 的遍历）。
     public static final Item C_SLASHER_SPAWN_EGG = registerItem("c_slasher_spawn_egg",
@@ -151,6 +152,9 @@ public class ModItems {
             new SpawnEggItem(ModEntities.C_DOLL, 0xB06A8C, 0xF0DCE6, new Item.Settings()));
     public static final Item C_MARIONETTE_SPAWN_EGG = registerItem("c_marionette_spawn_egg",
             new SpawnEggItem(ModEntities.C_MARIONETTE, 0x5D3F8C, 0xE0D2F0, new Item.Settings()));
+    // 对应 1.12.2 的 BETTER_SPAWNER = new ItemSpawnTestCancer("accurate_spawner")
+    public static final Item ACCURATE_SPAWNER = registerItem("accurate_spawner",
+            new AccurateSpawnerItem(new Item.Settings()));
 
     // 星癌体套装（1.12.2 的 ItemArmorCancer）：材质见 ModArmorMaterials。
     public static final Item CANCER_HELMET = registerArmor("cancer_helmet", ArmorItem.Type.HELMET);

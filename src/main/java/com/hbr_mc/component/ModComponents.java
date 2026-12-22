@@ -6,6 +6,7 @@ import net.minecraft.component.ComponentType;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
 
 /**
  * 本 mod 的自定义数据组件（Data Component）。
@@ -81,6 +82,19 @@ public final class ModComponents {
     /** 技能使用次数组件（下标 = 技能槽位 0..2）。 */
     public static final ComponentType<Integer>[] SERAPH_SKILL_USAGES = newArray(
             SERAPH_SKILL_USAGE_0, SERAPH_SKILL_USAGE_1, SERAPH_SKILL_USAGE_2);
+
+    /** 指定属性刷怪蛋（{@code accurate_spawner}）记录的目标实体 ID。 */
+    public static final ComponentType<Identifier> SPAWNER_ENTITY_ID = Registry.register(
+            Registries.DATA_COMPONENT_TYPE,
+            HBR_MC.id("spawner_entity_id"),
+            ComponentType.<Identifier>builder()
+                    .codec(Identifier.CODEC)
+                    .packetCodec(Identifier.PACKET_CODEC)
+                    .build()
+    );
+
+    /** 指定属性刷怪蛋（{@code accurate_spawner}）记录的六维属性基值，对应 1.12.2 {@code IDLNBTUtil.SetState}。 */
+    public static final ComponentType<Integer> SPAWNER_ATTR = intComponent("spawner_attr");
 
     @SuppressWarnings("unchecked")
     private static ComponentType<Integer>[] newArray(ComponentType<Integer> a, ComponentType<Integer> b,

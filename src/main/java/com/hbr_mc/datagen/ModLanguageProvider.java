@@ -41,6 +41,8 @@ public class ModLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add(ModItems.SHARD_SS, "SS Universal Shard");
         translationBuilder.add(ModItems.XP_ITEM_1, "Exp Book");
         translationBuilder.add(ModItems.XP_ITEM_2, "Exp Book II");
+        translationBuilder.add(ModItems.LEAF_CIRCLET, "Leaf Circlet");
+        translationBuilder.add(ModItems.ACCURATE_SPAWNER, "Spawn Attr=%s");
 
         translationBuilder.add(ModItems.CANCER_HELMET, "Cancer Helmet");
         translationBuilder.add(ModItems.CANCER_CHESTPLATE, "Cancer Chestplate");
@@ -56,9 +58,11 @@ public class ModLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add("item.hbr_mc.xp_item_2.desc", "Craft with a Seraph to give it a good amount of XP.");
         translationBuilder.add("item.hbr_mc.shard_ss.desc", "Shard + A-rank Seraph = SS, stats preserved.");
         translationBuilder.add("item.hbr_mc.crystal_lottery.desc", "Combine 3x2 to get a lottery ticket.");
+        translationBuilder.add("item.hbr_mc.leaf_circlet.desc", "If you die while this is on your offhand...");
 
         translationBuilder.add(ModBlocks.CRYSTAL_ORE, "Free Crystal Ore");
         translationBuilder.add(ModBlocks.DEEPSLATE_CRYSTAL_ORE, "Deepslate Free Crystal Ore");
+        translationBuilder.add(ModBlocks.ENERGY_ORE, "Energy Ore");
         translationBuilder.add(ModBlocks.CANCER_CARPET, "Cancer Carpet");
         translationBuilder.add("block.hbr_mc.cancer_carpet.desc", "Cheap carpet. Used to disable mob spawning, especially cancers.");
         translationBuilder.add(ModBlocks.RANDOM_DROP_BASIC, "Some Loot");
@@ -74,6 +78,7 @@ public class ModLanguageProvider extends FabricLanguageProvider {
         translationBuilder.add("entity.hbr_mc.c_small_hopper", "SmallHopper");
         translationBuilder.add("entity.hbr_mc.c_doll", "Doll");
         translationBuilder.add("entity.hbr_mc.c_marionette", "Marionette");
+        translationBuilder.add("entity.hbr_mc.nabi", "Nabi");
 
         // 刷怪蛋（放在「红烧天堂 刷怪蛋」页）
         translationBuilder.add(ModItems.C_SLASHER_SPAWN_EGG, "Slasher Spawn Egg");

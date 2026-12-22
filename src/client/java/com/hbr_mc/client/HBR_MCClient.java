@@ -10,20 +10,27 @@ import com.hbr_mc.client.tooltip.ItemDescTooltips;
 import com.hbr_mc.client.tooltip.SeraphTooltipStyles;
 import com.hbr_mc.client.tooltip.TooltipStyleManager;
 import com.hbr_mc.entity.ModEntities;
+import com.hbr_mc.item.AccurateSpawnerItem;
+import com.hbr_mc.item.ModItems;
 import com.hbr_mc.item.seraph.EnumSeraphRarity;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.entity.SlimeEntityRenderer;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import org.lwjgl.glfw.GLFW;
 
 public class HBR_MCClient implements ClientModInitializer {
@@ -36,6 +43,8 @@ public class HBR_MCClient implements ClientModInitializer {
 
         // 通用物品说明行：语言文件里有 item.hbr_mc.<id>.desc 就会显示（对应 1.12.2 的 DescForNormal）。
         ItemDescTooltips.register();
+        // 剧透物品混淆须在说明行之后注册（对应 1.12.2 DescForNormal#onSpoilerHandle 的 LOWEST 优先级）。
+        ItemDescTooltips.registerSpoilerFilter();
 
         // 星癌体各变体渲染（对应 1.12.2 的 RenderSlasher / RenderCrestHopper / RenderSmallHopper /
         // RenderDoll / RenderMarionette）。
@@ -44,6 +53,16 @@ public class HBR_MCClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.C_SMALL_HOPPER, CancerRenderers.SmallHopper::new);
         EntityRendererRegistry.register(ModEntities.C_DOLL, CancerRenderers.Doll::new);
         EntityRendererRegistry.register(ModEntities.C_MARIONETTE, CancerRenderers.Marionette::new);
+        // 纳比史莱姆复用原版史莱姆渲染（与 1.12.2 一致）。
+        EntityRendererRegistry.register(ModEntities.NABI, SlimeEntityRenderer::new);
+
+        // 准确刷怪蛋复用目标实体的 SpawnEggItem 配色（需 fullAlpha，与原版 ItemColors 一致）。
+        ColorProviderRegistry.ITEM.register((stack, tintIndex) -> {
+            EntityType<?> entityType = AccurateSpawnerItem.getEntityType(stack);
+            SpawnEggItem egg = SpawnEggItem.forEntity(entityType);
+            int color = egg != null ? egg.getColor(tintIndex) : (tintIndex == 0 ? 0x000000 : 0xCCCCCC);
+            return ColorHelper.Argb.fullAlpha(color);
+        }, ModItems.ACCURATE_SPAWNER);
 
         // 炽天使弹丸（对应 1.12.2 RenderBullet）
         EntityRendererRegistry.register(ModEntities.HBR_PROJECTILE, HBRProjectileRenderer::new);

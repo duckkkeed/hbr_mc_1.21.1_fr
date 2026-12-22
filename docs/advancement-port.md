@@ -127,12 +127,12 @@ PlayerManager/network 状态），所以“进服自动给根进度 / PvP 触发
 原版是 Forge 配置文件里的四个可调项：`ALLOW_SPOILERS` 与 `CRYSTAL_PER_TASK / GOAL / CHALL`。
 1.21.1 全部改成运行时可改：
 
-| 配置 | 默认 | Cloth 界面（HBR_MC 设置 → 进度） | 服务端命令 | `common.json` 键 |
+| 配置 | 默认 | Cloth 界面分类与名称 | 服务端命令 | `common.json` 键 |
 |---|---|---|---|---|
-| 剧透进度 | `false` | 允许剧透进度 | `/hbr_mc spoilers [true\|false]` | `allowSpoilers` |
-| 普通进度奖励石英 | `0` | 石英奖励：普通进度（task） | `/hbr_mc rewards task [count]` | `crystalPerTask` |
-| 目标进度奖励石英 | `0` | 石英奖励：目标进度（goal） | `/hbr_mc rewards goal [count]` | `crystalPerGoal` |
-| 挑战进度奖励石英 | `6` | 石英奖励：挑战进度（challenge） | `/hbr_mc rewards challenge [count]` | `crystalPerChallenge` |
+| 剧透内容 | `false` | **规则** → 允许剧透内容 | `/hbr_mc spoilers [true\|false]` | `allowSpoilers` |
+| 普通进度奖励石英 | `0` | **进度** → 石英奖励：普通进度（task） | `/hbr_mc rewards task [count]` | `crystalPerTask` |
+| 目标进度奖励石英 | `0` | **进度** → 石英奖励：目标进度（goal） | `/hbr_mc rewards goal [count]` | `crystalPerGoal` |
+| 挑战进度奖励石英 | `6` | **进度** → 石英奖励：挑战进度（challenge） | `/hbr_mc rewards challenge [count]` | `crystalPerChallenge` |
 
 - 界面入口：默认按键 `K`，或 `/hbrconfig`、`/dpconfig`（`/dpconfig` 为旧名）；
 - 奖励数量范围 0 ~ 999（`HbrCommonConfig.MAX_CRYSTAL_REWARD`），手改 JSON 也会被夹断；
@@ -140,6 +140,8 @@ PlayerManager/network 状态），所以“进服自动给根进度 / PvP 触发
 - 专用服务器以服务器上的 `common.json` 为准，用 `/hbr_mc` 命令在线切换；
 - 定义在 [HbrCommonConfig.java](../src/main/java/com/hbr_mc/config/HbrCommonConfig.java)，
   `AdvancementEvents#afterDeath` 与 `AdvancementRewards#onCompleted` 每次实时读取，不需要重启。
+- `allowSpoilers` 还会控制普通史莱姆死亡 10% 掉落花环（`LeafCircletEvents`）以及剧透物品提示框去混淆
+  （`ItemDescTooltips.registerSpoilerFilter`），因此已归入 Cloth 界面的 **规则** 分类。
 - 同一份 `common.json` 还存放规则类开关（`strictShell` / `playerDpFilterEnvironmental` / `banHeal`），
   见 [dp-system.md](dp-system.md) §7 与 [ban-heal.md](ban-heal.md)；本节只涉及其中的剧透与三项奖励字段。
 
@@ -152,6 +154,6 @@ PlayerManager/network 状态），所以“进服自动给根进度 / PvP 触发
 | 进度定义 | JSON + 代码授予 | JSON 数据驱动，条件仍是 `impossible` + 代码授予 |
 | 完成事件 | Forge `AdvancementEvent` | Mixin 到 `PlayerAdvancementTracker#grantCriterion` |
 | 奖励配置 | Forge config 文件 | ✅ 运行时配置（Cloth 界面 / `/hbr_mc rewards` / `common.json`，默认 0/0/6） |
-| 剧透进度 | `ALLOW_SPOILERS` 默认 false | ✅ 运行时配置（Cloth 界面 / `/hbr_mc spoilers` / `common.json`） |
+| 剧透内容 | `ALLOW_SPOILERS` 默认 false | ✅ 运行时配置（Cloth 界面 → 规则 / `/hbr_mc spoilers` / `common.json`） |
 | 进度树背景 | `textures/blocks/cancer_carpet.png` | `textures/block/cancer_carpet.png` |
 | 测试 | — | 真实玩家触发尚未实测（见上） |

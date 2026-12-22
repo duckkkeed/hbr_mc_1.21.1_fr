@@ -18,9 +18,9 @@ import net.minecraft.text.Text;
  *   <li><b>DP HUD</b>：对应 1.12.2 {@code GUI_CONF} 的四个字段
  *       （{@code RENDER_DP} / {@code GUI_Y} / {@code MAX_RENDER_HUD_DISTANCE} / {@code RENDER_HUD_SIZE}）；</li>
  *   <li><b>规则</b>：严格壳（{@code STRICT_SHELL}）、环境伤害过滤
- *       （{@code PLAYER_DP_FILTER_ENVIRONMENTAL}）与玩家禁疗（{@code BAN_HEAL}）；</li>
- *   <li><b>进度</b>：对应 {@code ALLOW_SPOILERS}（PvP 击杀时是否授予隐藏进度 {@code main/kula}）
- *       与三项进度奖励石英数（{@code CRYSTAL_PER_TASK / GOAL / CHALLENGE}）。</li>
+ *       （{@code PLAYER_DP_FILTER_ENVIRONMENTAL}）、玩家禁疗（{@code BAN_HEAL}）与允许剧透内容
+ *       （{@code ALLOW_SPOILERS}：隐藏进度 {@code main/kula}、史莱姆掉落花环、剧透物品提示框去混淆）；</li>
+ *   <li><b>进度</b>：三项进度奖励石英数（{@code CRYSTAL_PER_TASK / GOAL / CHALLENGE}）。</li>
  * </ul>
  *
  * <p>入口见 {@code HBR_MCClient}：默认按键 {@code K}，或客户端命令 {@code /hbrconfig}（{@code /dpconfig} 也可）。
@@ -98,17 +98,17 @@ public final class HbrConfigScreen {
                 .setTooltip(Text.translatable("text.hbr_mc.config.ban_heal.tooltip"))
                 .setSaveConsumer(HbrCommonConfig::setBanHeal)
                 .build());
-
-        // ------------------------------------------------------------ 进度 --
-        ConfigCategory progression = builder.getOrCreateCategory(
-                Text.translatable("text.hbr_mc.config.category.progression"));
-        progression.addEntry(entries
+        rules.addEntry(entries
                 .startBooleanToggle(Text.translatable("text.hbr_mc.config.allow_spoilers"),
                         HbrCommonConfig.allowSpoilers())
                 .setDefaultValue(false)
                 .setTooltip(Text.translatable("text.hbr_mc.config.allow_spoilers.tooltip"))
                 .setSaveConsumer(HbrCommonConfig::setAllowSpoilers)
                 .build());
+
+        // ------------------------------------------------------------ 进度 --
+        ConfigCategory progression = builder.getOrCreateCategory(
+                Text.translatable("text.hbr_mc.config.category.progression"));
         progression.addEntry(entries
                 .startIntField(Text.translatable("text.hbr_mc.config.crystal_task"),
                         HbrCommonConfig.crystalPerTask())

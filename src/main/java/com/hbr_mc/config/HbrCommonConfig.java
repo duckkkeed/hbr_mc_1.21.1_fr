@@ -20,7 +20,7 @@ import java.nio.file.Path;
  *
  * <p>目前包含：
  * <ul>
- *   <li>{@code ALLOW_SPOILERS}：进度系统的剧透开关；</li>
+ *   <li>{@code ALLOW_SPOILERS}：全局剧透开关（隐藏进度 {@code main/kula}、史莱姆掉落花环、剧透物品提示框去混淆）；</li>
  *   <li>{@code CRYSTAL_PER_TASK / GOAL / CHALLENGE}：进度奖励的免费石英数量；</li>
  *   <li>{@code STRICT_SHELL}：星癌体壳是否严格免疫（原版默认 {@code true}）；</li>
  *   <li>{@code PLAYER_DP_FILTER_ENVIRONMENTAL}：玩家 DP 是否过滤环境伤害（原版默认 {@code false}）；</li>
@@ -55,7 +55,7 @@ public final class HbrCommonConfig {
     private HbrCommonConfig() {
     }
 
-    /** 是否允许剧透内容（目前控制 PvP 击杀时授予隐藏进度 {@code main/kula}）。 */
+    /** 是否允许剧透内容（控制隐藏进度 {@code main/kula}、史莱姆掉落花环与剧透物品提示框混淆）。 */
     public static boolean allowSpoilers() {
         return allowSpoilers;
     }

@@ -63,6 +63,7 @@ public class ModItemGroups {
                         entries.add(new ItemStack(ModItems.LOTTERY));
                         entries.add(new ItemStack(ModBlocks.CRYSTAL_ORE));
                         entries.add(new ItemStack(ModBlocks.DEEPSLATE_CRYSTAL_ORE));
+                        entries.add(new ItemStack(ModBlocks.ENERGY_ORE));
                         entries.add(new ItemStack(ModBlocks.CANCER_CARPET));
                         entries.add(new ItemStack(ModBlocks.RANDOM_DROP_BASIC));
                         entries.add(new ItemStack(ModBlocks.HEAL_STASH));
@@ -82,6 +83,7 @@ public class ModItemGroups {
                         entries.add(new ItemStack(ModItems.SHARD_SS));
                         entries.add(new ItemStack(ModItems.XP_ITEM_1));
                         entries.add(new ItemStack(ModItems.XP_ITEM_2));
+                        entries.add(new ItemStack(ModItems.LEAF_CIRCLET));
 
                         entries.add(new ItemStack(ModItems.CANCER_SHELL));
                         entries.add(new ItemStack(ModItems.CANCER_HELMET));
@@ -104,6 +106,9 @@ public class ModItemGroups {
                         entries.add(new ItemStack(ModItems.C_SMALL_HOPPER_SPAWN_EGG));
                         entries.add(new ItemStack(ModItems.C_DOLL_SPAWN_EGG));
                         entries.add(new ItemStack(ModItems.C_MARIONETTE_SPAWN_EGG));
+                        for (ItemStack variant : AccurateSpawnerItem.creativeVariants()) {
+                            entries.add(variant);
+                        }
                     })
                     .build());
 

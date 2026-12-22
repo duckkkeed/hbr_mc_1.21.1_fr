@@ -23,6 +23,13 @@ public class ModBlocks {
             AbstractBlock.Settings.copyShallow(CRYSTAL_ORE).mapColor(MapColor.DEEPSLATE_GRAY).strength(15f, 15f).requiresTool()));
 
     /**
+     * 体力矿石，对应 1.12.2 的 {@code ENERGY_ORE = new BlockBase("energy_ore", Material.ROCK).setHardness(15f)}
+     * 及 {@code setHarvestLevel("pickaxe", 2)}（铁镐；硬度 15 对应爆炸抗性 15 × 5 = 75；掉落自身）。
+     */
+    public static final Block ENERGY_ORE = register("energy_ore", new Block(
+            AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(15.0F, 75.0F).requiresTool()));
+
+    /**
      * 星癌体地毯，对应 1.12.2 的 {@code CANCER_FLOOR = new BlockCarpetBase("cancer_carpet", Material.IRON)
      * .setHardness(4f).setResistance(999f)}：硬度 4、爆炸抗性 999、铁灰色、1/16 高。
      */
